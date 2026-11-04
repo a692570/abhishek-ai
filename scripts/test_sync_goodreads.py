@@ -1,20 +1,20 @@
-"""Regression checks for the Goodreads feed importer.
-Fixtures cover public shelf identity, metadata, dates, reviews, and pagination.
-Failure cases assert the previous snapshot remains byte-for-byte unchanged.
-Run with python3 scripts/test_sync_goodreads.py from any working directory.
-All test fixtures are local; the test suite does not contact Goodreads.
-The production importer is exercised separately against the public RSS feed.
+"""Regression checks for the on-request Goodreads CSV importer.
+Fixtures follow the signed-in export downloaded on November 4, 2026.
+Only Read entries and an allowlist of public fields enter the snapshot.
+Count, metadata, dates, duplicates, and atomic replacement are checked.
+Run python3 -m unittest discover -s scripts -p 'test_*.py'.
+The test suite does not contact Goodreads or use account credentials.
 """
 
+import csv
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-from urllib.error import HTTPError
-import xml.etree.ElementTree as ET
-
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("sync_goodreads", Path(__file__).with_name("sync-goodreads.py"))
@@ -22,119 +22,139 @@ importer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(importer)
 
 
-def item(book_id="10", **changes):
+def row(**changes):
     result = {
-        "book_id": book_id,
-        "title": "A Book",
-        "author_name": "An Author",
-        "user_rating": "4",
-        "user_read_at": "Fri, 31 Jul 2026 00:00:00 +0000",
-        "user_date_added": "Fri, 31 Jul 2026 21:43:23 -0700",
-        "user_review": "",
-        "link": "https://www.goodreads.com/review/show/123?utm_medium=api&utm_source=rss",
-        "book_large_image_url": "https://i.gr-assets.com/images/books/10.jpg",
+        "Book Id": "25671861",
+        "Title": "Cometh the Hour (The Clifton Chronicles, #6)",
+        "Author": "Jeffrey Archer",
+        "My Rating": "4.0",
+        "Date Read": "2026/07/31",
+        "Date Added": "2026/02/27",
+        "Exclusive Shelf": "read",
+        "My Review": "",
+        "Private Notes": "Never publish this",
+        "Bookshelves": "personal-tag",
+        "Owned Copies": "2",
     }
     result.update(changes)
     return result
 
 
-def feed(items, link=None):
-    root = ET.Element("rss")
-    channel = ET.SubElement(root, "channel")
-    ET.SubElement(channel, "link").text = link or f"{importer.FEED_URL}?shelf=read&per_page=200&page=1"
-    for fields in items:
-        entry = ET.SubElement(channel, "item")
-        for key, value in fields.items():
-            if value is not None:
-                ET.SubElement(entry, key).text = value
-    return ET.tostring(root)
+def export(rows):
+    stream = io.StringIO()
+    writer = csv.DictWriter(stream, fieldnames=list(row()))
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue()
 
 
 class ImportTests(unittest.TestCase):
-    def test_metadata_and_dates(self):
-        book = importer.parse_page(feed([item(title="  A &amp; B  ", author_name="Dan    Brown", user_rating="0")]))[0]
-        self.assertEqual(book["title"], "A & B")
-        self.assertEqual(book["author"], "Dan Brown")
-        self.assertEqual(book["rating"], 0)
+    def parse(self, rows, previous=None, expected_count=1):
+        return importer.collect_books(io.StringIO(export(rows)), previous or {}, expected_count)
+
+    def test_live_export_shape_and_private_field_allowlist(self):
+        book = self.parse([row()])[0]
+        self.assertEqual(book["id"], "25671861")
+        self.assertEqual(book["rating"], 4)
         self.assertEqual(book["readAt"], "2026-07-31")
-        self.assertEqual(book["addedAt"], "2026-08-01T04:43:23Z")
-        self.assertEqual(book["url"], "https://www.goodreads.com/book/show/10")
-        self.assertEqual(book["reviewUrl"], "https://www.goodreads.com/review/show/123")
-        self.assertEqual(book["imageUrl"], "https://i.gr-assets.com/images/books/10.jpg")
+        self.assertEqual(book["addedAt"], "2026-02-27")
+        self.assertEqual(book["url"], "https://www.goodreads.com/book/show/25671861")
         self.assertEqual(set(book), {"id", "title", "author", "rating", "readAt", "addedAt", "review", "url", "reviewUrl", "imageUrl"})
+        self.assertNotIn("Never publish this", json.dumps(book))
+        self.assertNotIn("personal-tag", json.dumps(book))
 
-    def test_read_date_preserves_calendar_day(self):
-        book = importer.parse_page(feed([item(user_read_at="Fri, 31 Jul 2026 23:59:00 -0700")]))[0]
-        self.assertEqual(book["readAt"], "2026-07-31")
+    def test_only_read_shelf_is_published(self):
+        books = self.parse([row(), row(**{"Book Id": "2", "Exclusive Shelf": "to-read"}), row(**{"Book Id": "3", "Exclusive Shelf": "currently-reading"})])
+        self.assertEqual(len(books), 1)
 
-    def test_blank_dates_and_untrusted_cover(self):
-        book = importer.parse_page(feed([item(user_read_at="", user_date_added="", book_large_image_url="https://elsewhere.example/cover.jpg")]))[0]
+    def test_unrated_and_blank_dates_stay_unrecorded(self):
+        book = self.parse([row(**{"My Rating": "0", "Date Read": "", "Date Added": ""})])[0]
+        self.assertEqual(book["rating"], 0)
         self.assertIsNone(book["readAt"])
         self.assertIsNone(book["addedAt"])
-        self.assertIsNone(book["imageUrl"])
 
-    def test_missing_rating_is_not_zero(self):
-        for value in [None, "", "6", "-1", "three"]:
-            with self.subTest(value=value), self.assertRaises(importer.FeedError):
-                importer.parse_page(feed([item(user_rating=value)]))
-
-    def test_reviews_are_plain_text_with_breaks(self):
-        source = "<p>First &amp; second.</p><p>Next<br />line.</p><script>hidden</script>"
-        book = importer.parse_page(feed([item(user_review=source)]))[0]
+    def test_original_reviews_and_csv_quoting(self):
+        book = self.parse([row(**{"Title": 'A, "Book"', "Author": "  Holly   Jackson ", "My Review": "<p>First &amp; second.</p><p>Next<br/>line.</p><script>hidden</script>"})])[0]
+        self.assertEqual(book["title"], 'A, "Book"')
+        self.assertEqual(book["author"], "Holly Jackson")
         self.assertEqual(book["review"], "First & second.\n\nNext\nline.")
-        self.assertEqual(importer.plain_text("&lt;b&gt;Bold&lt;/b&gt;"), "Bold")
 
-    def test_wrong_profile_or_shelf_rejected(self):
-        for link in ["https://www.goodreads.com/review/list_rss/12680?shelf=read", f"{importer.FEED_URL}?shelf=to-read"]:
-            with self.subTest(link=link), self.assertRaises(importer.FeedError):
-                importer.parse_page(feed([item()], link=link))
+    def test_existing_assets_are_preserved_but_missing_links_are_not_invented(self):
+        previous = {"25671861": {"reviewUrl": "https://www.goodreads.com/review/show/8394812959?utm_source=rss", "imageUrl": "https://i.gr-assets.com/images/books/cover.jpg"}}
+        book = self.parse([row()], previous)[0]
+        self.assertEqual(book["reviewUrl"], "https://www.goodreads.com/review/show/8394812959")
+        self.assertEqual(book["imageUrl"], previous["25671861"]["imageUrl"])
+        new = self.parse([row()])[0]
+        self.assertIsNone(new["reviewUrl"])
+        self.assertIsNone(new["imageUrl"])
 
-    def test_malformed_metadata_and_xml_rejected(self):
-        for raw in [b"<html>Unavailable</html>", b"<rss>", feed([item(author_name="")]), feed([item(user_date_added="yesterday")])]:
-            with self.subTest(raw=raw[:60]), self.assertRaises(importer.FeedError):
-                importer.parse_page(raw)
+    def test_invalid_ratings_dates_and_duplicates_fail(self):
+        for value in ["", "6", "-1", "4.5", "nan", "three"]:
+            with self.subTest(rating=value), self.assertRaises(importer.ExportError):
+                self.parse([row(**{"My Rating": value})])
+        for change in [{"Date Read": "2026/02/30"}, {"Book Id": "abc"}, {"Author": ""}, {"Title": ""}]:
+            with self.subTest(change=change), self.assertRaises(importer.ExportError):
+                self.parse([row(**change)])
+        with self.assertRaises(importer.ExportError):
+            self.parse([row(), row()], expected_count=2)
 
-    def test_pagination_keeps_order_and_deduplicates(self):
-        pages = [feed([item("20"), item("10"), item("20")]), feed([item("10"), item("30")]), feed([])]
-        requested = []
-        def fetch(page):
-            requested.append(page)
-            return pages[page - 1]
-        self.assertEqual([book["id"] for book in importer.collect_books(fetch)], ["20", "10", "30"])
-        self.assertEqual(requested, [1, 2, 3])
+    def test_count_must_match_independent_goodreads_count(self):
+        for expected in [0, 2, 317]:
+            with self.subTest(expected=expected), self.assertRaises(importer.ExportError):
+                self.parse([row()], expected_count=expected)
+        with self.assertRaises(importer.ExportError):
+            self.parse([], expected_count=1)
 
-    def test_failed_sync_never_replaces_previous_snapshot(self):
-        def http_failure(page):
-            if page == 1:
-                return feed([item()])
-            raise HTTPError(importer.FEED_URL, 503, "Unavailable", None, None)
-        failures = {
-            "empty": lambda page: feed([]),
-            "repeated": lambda page: feed([item()]),
-            "malformed_second_page": lambda page: feed([item()]) if page == 1 else b"<html>Failure</html>",
-            "http_second_page": http_failure,
+    def test_newest_added_dates_first_with_stable_ties(self):
+        books = self.parse([row(**{"Book Id": "1", "Date Added": "2025/01/01"}), row(**{"Book Id": "2"}), row(**{"Book Id": "3"})], expected_count=3)
+        self.assertEqual([b["id"] for b in books], ["2", "3", "1"])
+
+    def test_existing_rss_addition_timestamps_preserve_featured_editions(self):
+        previous = {
+            "17250966": {"addedAt": "2022-06-28T07:31:09Z"},
+            "49021976": {"addedAt": "2022-05-24T09:28:31Z"},
         }
+        books = self.parse([
+            row(**{"Book Id": "49021976", "Date Added": "2022/02/01"}),
+            row(**{"Book Id": "17250966", "Date Added": "2021/12/08"}),
+        ], previous, expected_count=2)
+        self.assertEqual([b["id"] for b in books], ["17250966", "49021976"])
+        self.assertEqual(books[0]["addedAt"], previous["17250966"]["addedAt"])
+
+    def test_bad_files_and_truncation_do_not_replace_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "snapshot.json"
-            original = b'{"existing":"snapshot"}\n'
-            for name, fetch in failures.items():
+            source = Path(directory) / "library.csv"
+            original = b'{"books": []}\n'
+            for invalid in ["<html>Sign in</html>", "Title,Author\nA,B\n", export([row()]) + "incomplete,row\n", export([]), export([row(**{"Date Read": "yesterday"})])]:
                 output.write_bytes(original)
-                with self.subTest(case=name), self.assertRaises(Exception):
-                    importer.sync(output, fetch)
+                source.write_text(invalid)
+                with self.subTest(invalid=invalid[:30]), self.assertRaises((importer.ExportError, csv.Error)):
+                    importer.sync(source, 1, output)
                 self.assertEqual(output.read_bytes(), original)
                 self.assertEqual(list(Path(directory).glob("*.tmp")), [])
 
-    def test_pagination_limit_fails(self):
-        with self.assertRaises(importer.FeedError):
-            importer.collect_books(lambda page: feed([item(str(page))]), max_pages=2)
-
-    def test_completed_sync_writes_schema(self):
+    def test_completed_sync_accepts_bom_and_writes_schema(self):
         with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "library.csv"
             output = Path(directory) / "data" / "snapshot.json"
-            result = importer.sync(output, lambda page: feed([item()]) if page == 1 else feed([]))
+            source.write_text(export([row()]), encoding="utf-8-sig")
+            result = importer.sync(source, 1, output)
             self.assertEqual(json.loads(output.read_text()), result)
             self.assertEqual(set(result), {"profileUrl", "shelfUrl", "syncedAt", "books"})
             self.assertTrue(result["syncedAt"].endswith("Z"))
+
+    def test_failed_atomic_replace_keeps_old_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "library.csv"
+            output = Path(directory) / "snapshot.json"
+            source.write_text(export([row()]))
+            original = b'{"books": []}\n'
+            output.write_bytes(original)
+            with patch.object(importer.os, "replace", side_effect=OSError("write failed")), self.assertRaises(OSError):
+                importer.sync(source, 1, output)
+            self.assertEqual(output.read_bytes(), original)
+            self.assertEqual(list(Path(directory).glob("*.tmp")), [])
 
 
 if __name__ == "__main__":

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Import the complete public Goodreads Read shelf into the website snapshot.
-Fetch every RSS page before replacing the JSON file, preserving the feed order.
+"""Import Goodreads' signed-in library CSV into the website snapshot on request.
+Only Read entries are published; other shelves and private fields are discarded.
 Publish only book metadata, ratings, reading dates, and the user's public reviews.
-Failed requests, malformed pages, and pagination loops leave the snapshot intact.
+Validate the Read count against Goodreads before replacing the JSON atomically.
 The local website build uses the checked-in snapshot without network access.
-GitHub Pages runs this importer before its build and on a daily schedule.
+Existing covers, review links, and separately stored website notes are preserved.
 """
 
+import argparse
+import csv
 from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
 import json
@@ -17,20 +18,17 @@ from pathlib import Path
 import re
 import sys
 import tempfile
-from urllib.parse import parse_qs, urlencode, urlsplit
-from urllib.request import Request, urlopen
-import xml.etree.ElementTree as ET
+from urllib.parse import urlsplit
 
 
 USER_ID = "50942938"
 PROFILE_URL = f"https://www.goodreads.com/user/show/{USER_ID}-abhishek-sharma"
 SHELF_URL = f"https://www.goodreads.com/review/list/{USER_ID}?shelf=read"
-FEED_URL = f"https://www.goodreads.com/review/list_rss/{USER_ID}"
 OUTPUT = Path(__file__).resolve().parents[1] / "src/data/goodreads.json"
-MAX_PAGES = 50
+REQUIRED_COLUMNS = {"Book Id", "Title", "Author", "My Rating", "Date Read", "Date Added", "Exclusive Shelf", "My Review"}
 
 
-class FeedError(ValueError):
+class ExportError(ValueError):
     pass
 
 
@@ -67,25 +65,20 @@ def plain_text(value, paragraphs=False):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def date_value(value, day_only=False):
+def date_value(value):
     if not value or not value.strip():
         return None
     try:
-        result = parsedate_to_datetime(value.strip())
-        if result.tzinfo is None:
-            raise ValueError("missing timezone")
-        # Goodreads reading dates are calendar dates, not a time-zone conversion.
-        if day_only:
-            return result.date().isoformat()
-        return result.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        # CSV dates have day precision. Do not invent times or convert time zones.
+        return datetime.strptime(value.strip(), "%Y/%m/%d").date().isoformat()
     except (TypeError, ValueError, OverflowError) as error:
-        raise FeedError("Invalid Goodreads date") from error
+        raise ExportError("Invalid Goodreads date") from error
 
 
 def review_url(value):
     parsed = urlsplit(value or "")
     if parsed.scheme != "https" or parsed.hostname != "www.goodreads.com" or not re.fullmatch(r"/review/show/\d+", parsed.path):
-        raise FeedError("Invalid Goodreads review link")
+        return None
     return f"https://www.goodreads.com{parsed.path}"
 
 
@@ -97,71 +90,63 @@ def image_url(value):
     return None
 
 
-def parse_page(raw):
-    try:
-        root = ET.fromstring(raw)
-    except ET.ParseError as error:
-        raise FeedError("Malformed Goodreads RSS") from error
-    channel = root.find("channel") if root.tag == "rss" else None
-    if channel is None:
-        raise FeedError("Expected a Goodreads RSS channel")
-    source = urlsplit(channel.findtext("link") or "")
-    if source.scheme != "https" or source.hostname != "www.goodreads.com" or source.path != f"/review/list_rss/{USER_ID}" or parse_qs(source.query).get("shelf") != ["read"]:
-        raise FeedError("RSS does not match Abhishek's Read shelf")
-
+def collect_books(stream, previous, expected_count):
+    # Export schema verified at https://www.goodreads.com/review/import on 2026-11-04.
+    # The actual signed-in export includes Book Id and Exclusive Shelf, unlike the old sample CSV.
+    reader = csv.DictReader(stream, strict=True)
+    if not reader.fieldnames or not REQUIRED_COLUMNS.issubset(reader.fieldnames):
+        raise ExportError("Expected a complete Goodreads library CSV export")
+    if len(reader.fieldnames) != len(set(reader.fieldnames)):
+        raise ExportError("Duplicate CSV column names")
+    if expected_count < 1:
+        raise ExportError("Expected Read count must be positive")
     books = []
-    for item in channel.findall("item"):
-        book_id = (item.findtext("book_id") or "").strip()
-        title = plain_text(item.findtext("title"))
-        author = plain_text(item.findtext("author_name"))
-        rating = (item.findtext("user_rating") or "").strip()
-        if not re.fullmatch(r"\d+", book_id) or not title or not author or rating not in {"0", "1", "2", "3", "4", "5"}:
-            raise FeedError("A Goodreads entry has missing or invalid book metadata")
+    seen = set()
+    for row in reader:
+        if None in row or any(row.get(key) is None for key in REQUIRED_COLUMNS):
+            raise ExportError("Malformed Goodreads CSV row")
+        if row["Exclusive Shelf"].strip() != "read":
+            continue
+        book_id = row["Book Id"].strip()
+        title = plain_text(row["Title"])
+        author = plain_text(row["Author"])
+        rating = row["My Rating"].strip()
+        if not re.fullmatch(r"\d+", book_id) or not title or not author or not re.fullmatch(r"[0-5](?:\.0+)?", rating):
+            raise ExportError("A Read entry has missing or invalid book metadata")
+        if book_id in seen:
+            raise ExportError("Duplicate book in Read export")
+        seen.add(book_id)
+        old = previous.get(book_id, {})
         books.append({
             "id": book_id,
             "title": title,
             "author": author,
-            "rating": int(rating),
-            "readAt": date_value(item.findtext("user_read_at"), day_only=True),
-            "addedAt": date_value(item.findtext("user_date_added")),
-            "review": plain_text(item.findtext("user_review"), paragraphs=True),
+            "rating": int(float(rating)),
+            "readAt": date_value(row["Date Read"]),
+            # RSS and CSV expose different addition dates for existing entries.
+            # Keep the recorded RSS timestamp and shelf order; new entries use
+            # the export's calendar date. Always validate the CSV field.
+            "addedAt": date_value(row["Date Added"]),
+            "review": plain_text(row["My Review"], paragraphs=True),
             "url": f"https://www.goodreads.com/book/show/{book_id}",
-            "reviewUrl": review_url(item.findtext("link")),
-            "imageUrl": image_url(item.findtext("book_large_image_url")),
+            "reviewUrl": review_url(old.get("reviewUrl")),
+            "imageUrl": image_url(old.get("imageUrl")),
         })
+        if old.get("addedAt"):
+            books[-1]["addedAt"] = old["addedAt"]
+    if len(books) != expected_count:
+        raise ExportError(f"Export has {len(books)} Read books; Goodreads shows {expected_count}. Refusing an incomplete import")
+    # CSV drops time-of-day precision. Keep prior order within a day so duplicate
+    # editions do not swap out the featured edition and its personal note.
+    previous_order = {book_id: index for index, book_id in enumerate(previous)}
+    books.sort(key=lambda book: (book["addedAt"] or "", -previous_order.get(book["id"], -1)), reverse=True)
     return books
 
 
-def fetch_page(page):
-    # Live RSS contract verified at https://www.goodreads.com/review/list_rss/50942938?shelf=read&per_page=200&page=1
-    url = f"{FEED_URL}?{urlencode({'shelf': 'read', 'per_page': 200, 'page': page})}"
-    request = Request(url, headers={"User-Agent": "Abhishek-personal-site-Goodreads-sync/1.0"})
-    with urlopen(request, timeout=30) as response:
-        return response.read()
-
-
-def collect_books(fetch=fetch_page, max_pages=MAX_PAGES):
-    books = []
-    seen = set()
-    for page in range(1, max_pages + 1):
-        batch = parse_page(fetch(page))
-        if not batch:
-            if not books:
-                raise FeedError("The Read shelf is empty; refusing to replace the snapshot")
-            return books
-        new_count = 0
-        for book in batch:
-            if book["id"] not in seen:
-                books.append(book)
-                seen.add(book["id"])
-                new_count += 1
-        if not new_count:
-            raise FeedError("Goodreads repeated a page; the complete shelf could not be confirmed")
-    raise FeedError("Goodreads pagination limit reached before the shelf ended")
-
-
-def sync(output=OUTPUT, fetch=fetch_page):
-    books = collect_books(fetch)
+def sync(csv_path, expected_count, output=OUTPUT):
+    previous = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {"books": []}
+    with Path(csv_path).open(encoding="utf-8-sig", newline="") as stream:
+        books = collect_books(stream, {book["id"]: book for book in previous["books"]}, expected_count)
     snapshot = {
         "profileUrl": PROFILE_URL,
         "shelfUrl": SHELF_URL,
@@ -183,8 +168,12 @@ def sync(output=OUTPUT, fetch=fetch_page):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Import a fresh Goodreads library export on request")
+    parser.add_argument("--csv", required=True, type=Path, help="Full library CSV downloaded from the signed-in Goodreads account")
+    parser.add_argument("--expected-count", required=True, type=int, help="Current Read shelf count independently checked in Goodreads")
+    args = parser.parse_args()
     try:
-        data = sync()
+        data = sync(args.csv, args.expected_count)
     except Exception as error:
         print(f"Goodreads sync failed: {error}. Existing snapshot was not changed.", file=sys.stderr)
         sys.exit(1)

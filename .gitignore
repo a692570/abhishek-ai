@@ -6,3 +6,4 @@ dist/
 .impeccable/review/
 __pycache__/
 font-diff-out/
+*.csv

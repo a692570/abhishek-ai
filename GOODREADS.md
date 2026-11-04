@@ -1,29 +1,23 @@
 # Goodreads connection
-The site reads Abhishek’s public Goodreads Read shelf, user 50942938.
-A checked-in snapshot supports local builds without network access.
-GitHub Pages refreshes the snapshot before every deployment and daily at 13:43 UTC.
-The importer fetches every RSS page, validates the source, and writes atomically.
-Any failed or incomplete import stops deployment and keeps the current live site.
-Five-star books appear in 3D; the complete history is searchable below.
+The site imports Abhishek’s Goodreads Read shelf, user 50942938, on request.
+The source is a fresh CSV from the signed-in account’s Export Library tool.
+Only Read books and public book fields enter the checked-in snapshot.
+An independently checked Read count guards against incomplete exports.
+The importer writes atomically and preserves existing covers and review links.
+GitHub Pages builds the snapshot without contacting Goodreads or storing a login.
 
-## Featured selection and personal notes
-Death Note and One Piece entries are excluded from the featured shelf. Duplicate title and author pairs use their newest feed entry. The complete reading history retains all imported entries.
+## Refresh on request
+In Edge, open https://www.goodreads.com/review/list/50942938?shelf=read and verify the account and current Read count. Open Import and export, generate a fresh Export Library file, and download the new export. Keep the CSV outside the repository.
 
-Personal website notes are stored separately in src/data/book-notes.json. Abhishek requested these drafts in his voice; they are labeled “My take” on the site and are not posted to Goodreads. An actual Goodreads review takes precedence whenever one exists. Daily imports do not overwrite the website notes.
+Run `python3 scripts/sync-goodreads.py --csv /absolute/path/to/library.csv --expected-count 317`, replacing 317 with the count just checked. Run `python3 -m unittest discover -s scripts -p 'test_*.py'`, `npx tsc --noEmit`, and `npm run build`. Review the snapshot diff, commit, push, and verify the live site.
 
-Profile: https://www.goodreads.com/user/show/50942938-abhishek-sharma
-Feed: https://www.goodreads.com/review/list_rss/50942938?shelf=read&per_page=200&page=1
+The November 4, 2026 export contained 976 library entries, including 317 Read books and 47 five-star ratings. Counts may change.
 
-## Data
-The snapshot is src/data/goodreads.json. It contains public book titles, authors, ratings, recorded reading dates, review links, cover links, and the user’s public reviews. It excludes publisher descriptions and authentication details. A zero rating means unrated. An absent reading date remains absent. Feed order follows additions to the Read shelf, not finish dates.
+## Published data
+src/data/goodreads.json contains titles, authors, ratings, dates, and public reviews. Private notes, other shelves, ownership, and other export columns are discarded. Reading dates and new addition dates retain CSV day precision. Previously recorded addition timestamps are preserved. Missing dates stay null. Existing cover and review URLs are preserved; new books use the procedural cover until a real cover is added. Missing review links stay null.
 
-The initial import on October 24, 2026 contained 317 unique entries across 200, 117, and 0 entries per page. Two entries included written reviews. This is an initial count, not a fixed validation threshold.
+## Featured books and notes
+The featured shelf keeps five-star books, excludes Death Note and One Piece, and collapses duplicate title-author pairs. Full reading history retains every Read entry. src/data/book-notes.json remains separate. An actual Goodreads review takes precedence over a website note labeled “My take.”
 
-## Refresh and checks
-Run `python3 scripts/sync-goodreads.py` to refresh the local snapshot. Run `python3 -m unittest discover -s scripts -p 'test_*.py'` for importer checks. `npm run build` reads the snapshot without fetching Goodreads. These commands were exercised during implementation.
-
-The daily schedule is in .github/workflows/deploy.yml. GitHub schedules may run later than the specified time. A manual workflow run refreshes and deploys through the same path. After a successful scheduled or manual deployment, a separate job saves a fresh snapshot back to main. That job alone has repository write permission. The daily snapshot commit also provides repository activity so GitHub does not pause the schedule after 60 idle days. Push-triggered runs do not write a follow-up commit. The default GitHub Actions token does not trigger another push workflow from its own commit.
-
-GitHub documents the inactivity rule and possible scheduling delays at https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule. Token-triggered workflow behavior is documented at https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow.
-
-The shelf uses Goodreads cover URLs when loading succeeds and keeps the procedural cover as its fallback. The history is rendered into HTML; search progressively reveals matching entries, 24 at a time. Without JavaScript, the full list remains visible when expanded.
+## Retired RSS path
+On November 4, the old RSS endpoint returned HTTP 404 in local requests, GitHub Actions, and signed-in Edge. Abhishek chose refreshes on request. The failing daily schedule and background snapshot job were removed. Push and manual deployments publish the saved snapshot; deployment success does not claim a new Goodreads refresh.

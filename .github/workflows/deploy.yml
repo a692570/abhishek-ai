@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '43 13 * * *'
 
 permissions:
   contents: read
@@ -27,9 +25,6 @@ jobs:
       - run: npm ci
       - name: Test Goodreads importer
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - name: Sync Goodreads Read shelf
-        run: python3 scripts/sync-goodreads.py
-        continue-on-error: true
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -43,22 +38,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-  save-snapshot:
-    needs: deploy
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: Save current Goodreads snapshot
-        run: |
-          python3 scripts/sync-goodreads.py
-          git add src/data/goodreads.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh Goodreads reading snapshot"
-          git push origin HEAD:main

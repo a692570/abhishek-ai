@@ -20,7 +20,8 @@ const dateLabel = (date: string) => new Intl.DateTimeFormat("en-US", {
       <div class="reading-book-copy">
         <a href={book.url} class="reading-book-title">{book.title}</a>
         <p class="reading-book-author">{book.author}</p>
-        {book.review && <><p class="reading-review">{book.review}</p><a href={book.reviewUrl} class="reading-review-link">My review on Goodreads <span aria-hidden="true">↗</span></a></>}
+        {book.review && <p class="reading-review">{book.review}</p>}
+        {book.review && book.reviewUrl && <a href={book.reviewUrl} class="reading-review-link">My review on Goodreads <span aria-hidden="true">↗</span></a>}
       </div>
       <div class="reading-book-meta">
         <span class="reading-rating">{book.rating ? `${book.rating} / 5` : "Unrated"}</span>

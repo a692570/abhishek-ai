@@ -44,7 +44,7 @@ export type CatalogBook = {
   living?: boolean;
   rating: number;
   readAt: string | null;
-  reviewUrl: string;
+  reviewUrl: string | null;
   noteLabel: string;
 };
 
