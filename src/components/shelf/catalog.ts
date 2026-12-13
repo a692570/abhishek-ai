@@ -85,7 +85,7 @@ export const catalog: CatalogBook[] = reading.books
       readAt: book.readAt,
       reviewUrl: book.reviewUrl,
       coverImage: book.imageUrl ?? undefined,
-      noteLabel: book.review ? "My Goodreads review" : "My take",
+      noteLabel: book.review ? "My Goodreads review" : "Note",
       category: classifyBook(book.id, book.author),
     };
   });
