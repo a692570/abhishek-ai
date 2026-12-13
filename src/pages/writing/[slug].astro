@@ -1,0 +1,70 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import writingData from "../../data/writing.json";
+import writingBodies from "../../data/writing-content.json";
+
+export function getStaticPaths() {
+  return writingData.posts.map((post, index) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      bodyHtml: (writingBodies as Record<string, string>)[post.slug] ?? "",
+      newer: index > 0 ? writingData.posts[index - 1] : null,
+      older: index < writingData.posts.length - 1 ? writingData.posts[index + 1] : null,
+    },
+  }));
+}
+
+const { post, bodyHtml, newer, older } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<Layout title={`${post.title} · Abhishek Sharma`} description={post.description} canonicalUrl={post.url}>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+  <SiteNav active="writing" />
+
+  <main id="main" class="essay-shell">
+    <div class="essay-back">
+      <a href={`${base}writing/`}>← All writing</a>
+    </div>
+
+    <header class="essay-header">
+      <div class="essay-meta">
+        <time datetime={post.iso}>{post.date}</time>
+        <span aria-hidden="true">·</span>
+        <span>{post.series}</span>
+        <span aria-hidden="true">·</span>
+        <span>{post.readingMinutes} min read</span>
+      </div>
+      <h1>{post.title}</h1>
+      <p class="essay-dek">{post.description}</p>
+    </header>
+
+    <article class="essay-body" set:html={bodyHtml}></article>
+
+    <div class="essay-source">
+      <span>Originally published on <a href={post.url} target="_blank" rel="noopener">{writingData.publication} ↗</a></span>
+      <a href={`${writingData.publicationUrl}/subscribe`} target="_blank" rel="noopener">Subscribe on Substack ↗</a>
+    </div>
+
+    <nav class="essay-pager" aria-label="Adjacent posts">
+      {newer ? (
+        <a class="essay-pager-link" href={`${base}writing/${newer.slug}/`}>
+          <span class="essay-pager-dir">← Newer</span>
+          <span class="essay-pager-title">{newer.title}</span>
+        </a>
+      ) : <span></span>}
+      {older && (
+        <a class="essay-pager-link essay-pager-next" href={`${base}writing/${older.slug}/`}>
+          <span class="essay-pager-dir">Older →</span>
+          <span class="essay-pager-title">{older.title}</span>
+        </a>
+      )}
+    </nav>
+  </main>
+
+  <SiteFooter />
+</div>
+</Layout>

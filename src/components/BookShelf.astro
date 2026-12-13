@@ -1,96 +1,366 @@
 ---
-import { catalog } from "./shelf/catalog";
+import { catalog, bookCategories } from "./shelf/catalog";
+
 const firstBook = catalog[0];
+const dateFmt = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const fmtDate = (iso: string | null) =>
+  iso ? dateFmt.format(new Date(`${iso}T00:00:00Z`)) : "";
+
+const clientBooks = catalog.map((b) => ({
+  id: b.id,
+  title: b.title,
+  shortTitle: b.shortTitle,
+  author: b.author,
+  quote: b.quote,
+  description: b.description,
+  url: b.url,
+  coverImage: b.coverImage ?? "",
+  spineBg: b.spineBg,
+  spineAccent: b.spineAccent,
+  spineInk: b.spineInk,
+  rating: b.rating,
+  readAtLabel: fmtDate(b.readAt),
+  noteLabel: b.noteLabel,
+  category: b.category,
+}));
 ---
-<div class="shelf-experience is-browsing" data-shelf-root>
-  <div class="shelf-toolbar" aria-label="Bookshelf controls">
-    <div class="shelf-navigation" role="group" aria-label="Choose a book">
-      <button type="button" class="shelf-step" data-shelf-prev aria-label="Previous book" disabled><span aria-hidden="true">←</span><span class="shelf-step-label">Previous</span></button>
-      <span class="shelf-position" data-shelf-position aria-live="polite" aria-atomic="true">1 of {catalog.length}</span>
-      <button type="button" class="shelf-step" data-shelf-next aria-label="Next book" disabled><span class="shelf-step-label">Next</span><span aria-hidden="true">→</span></button>
+<div class="shelf-widget" data-shelf-widget>
+  <div class="shelf-top-bar">
+    <div class="shelf-filters" role="tablist" aria-label="Filter five-star books by genre">
+      {bookCategories.map((cat, idx) => (
+        <button
+          type="button"
+          class={`shelf-filter${idx === 0 ? " is-active" : ""}`}
+          role="tab"
+          aria-selected={idx === 0 ? "true" : "false"}
+          data-shelf-filter={cat.label}
+        >
+          {cat.label} <span>{cat.count}</span>
+        </button>
+      ))}
     </div>
-    <button type="button" class="shelf-action" data-shelf-action disabled>Open book</button>
+    <div class="shelf-top-actions">
+      <button type="button" class="shelf-random-btn" data-shelf-random>Pick one for me</button>
+      <span class="shelf-counter" data-shelf-counter aria-live="polite">1 of {catalog.length}</span>
+    </div>
+  </div>
+
+  <div class="shelf-rack-wrap">
+    <button type="button" class="shelf-scroll-btn shelf-scroll-prev" data-rack-scroll="-1" aria-label="Scroll shelf left">←</button>
+    <div class="shelf-rack" data-shelf-rack tabindex="0" aria-label="Interactive five-star bookshelf. Select any spine or use left and right arrow keys to browse.">
+      <div class="shelf-rail">
+        <div class="shelf-spines" data-shelf-spines>
+          {catalog.map((book, idx) => (
+            <button
+              type="button"
+              class={`book-spine${idx === 0 ? " is-selected" : ""}`}
+              data-spine-id={book.id}
+              data-spine-category={book.category}
+              aria-pressed={idx === 0 ? "true" : "false"}
+              style={`--spine-bg:${book.spineBg};--spine-accent:${book.spineAccent};--spine-ink:${book.spineInk};--spine-h:${book.heightPx}px;--spine-w:${book.widthPx}px;`}
+              title={`${book.shortTitle} by ${book.author}`}
+            >
+              <span class="spine-band-top" aria-hidden="true"></span>
+              <span class="spine-title">{book.shortTitle}</span>
+              <span class="spine-author">{book.author.split(" ").slice(-1)[0]}</span>
+              <span class="spine-band-bottom" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+        <div class="shelf-ledge" aria-hidden="true"></div>
+      </div>
+    </div>
+    <button type="button" class="shelf-scroll-btn shelf-scroll-next" data-rack-scroll="1" aria-label="Scroll shelf right">→</button>
   </div>
 
   {firstBook && (
-    <div class="shelf-preview-bar" aria-live="polite">
-      <div class="shelf-preview-copy">
-        <span class="shelf-preview-head">
-          <strong data-shelf-preview-title>{firstBook.shortTitle}</strong>
-          <span class="shelf-preview-author" data-shelf-preview-author>{firstBook.author}</span>
-        </span>
-        <p class="shelf-preview-note" data-shelf-preview-note>{firstBook.quote || firstBook.description}</p>
+    <article class="book-spotlight" data-book-spotlight aria-live="polite">
+      <div class="book-cover-stage">
+        <a class="book-cover-object" data-spot-cover-link href={firstBook.url} target="_blank" rel="noopener" style={`--spine-bg:${firstBook.spineBg};--spine-accent:${firstBook.spineAccent};--spine-ink:${firstBook.spineInk};`}>
+          <div class="book-cover-front">
+            <img
+              data-spot-img
+              src={firstBook.coverImage}
+              alt={`Cover of ${firstBook.title}`}
+              loading="eager"
+              decoding="async"
+            />
+            <div class="book-cover-fallback" data-spot-fallback hidden>
+              <span class="fallback-title" data-spot-fallback-title>{firstBook.shortTitle}</span>
+              <span class="fallback-author" data-spot-fallback-author>{firstBook.author}</span>
+            </div>
+            <span class="book-cover-crease" aria-hidden="true"></span>
+          </div>
+          <span class="book-cover-pages" aria-hidden="true"></span>
+        </a>
       </div>
-      <button type="button" class="shelf-preview-open" data-shelf-preview-open disabled>Read note</button>
-    </div>
+
+      <div class="book-spotlight-copy">
+        <div class="book-spotlight-top">
+          <span class="book-cat-pill" data-spot-category>{firstBook.category}</span>
+          <span class="book-meta-inline" data-spot-meta>
+            {firstBook.rating} / 5{firstBook.readAt ? ` · Finished ${fmtDate(firstBook.readAt)}` : ""}
+          </span>
+        </div>
+        <h3 class="book-spotlight-title" data-spot-title>{firstBook.title}</h3>
+        <p class="book-spotlight-author" data-spot-author>{firstBook.author}</p>
+        <p class="book-spotlight-label" data-spot-note-label>{firstBook.noteLabel}</p>
+        <p class="book-spotlight-note" data-spot-note>{firstBook.quote || firstBook.description}</p>
+        <div class="book-spotlight-footer">
+          <div class="book-spotlight-links">
+            <a class="text-link" data-spot-link href={firstBook.url} target="_blank" rel="noopener">View on Goodreads <span aria-hidden="true">↗</span></a>
+            <button type="button" class="book-copy-link" data-spot-copy data-book-id={firstBook.id}>Copy link</button>
+          </div>
+          <div class="book-spotlight-nav">
+            <button type="button" class="book-nav-btn" data-spot-prev aria-label="Previous book">← Prev</button>
+            <button type="button" class="book-nav-btn" data-spot-next aria-label="Next book">Next →</button>
+          </div>
+        </div>
+      </div>
+    </article>
   )}
 
-  <div class="shelf-stage">
-    <p class="shelf-fallback" data-shelf-fallback hidden>The 3D shelf is unavailable in this browser. Choose a title below to see its details.</p>
-    <canvas
-      data-shelf-canvas
-      class="shelf-canvas"
-      tabindex="0"
-      aria-label="Interactive 3D bookshelf. Drag sideways or use left and right arrow keys to browse. Enter opens a book. Escape returns to the shelf."
-      aria-describedby="shelf-instructions"
-    ></canvas>
-    <aside class="shelf-details" data-shelf-details tabindex="-1" aria-labelledby="shelf-note-title" hidden>
-      <h3 id="shelf-note-title" class="shelf-details-title" data-detail-title>{firstBook?.title}</h3>
-      <p class="shelf-details-author" data-detail-author>{firstBook?.author}</p>
-      <p class="shelf-details-rating" data-detail-rating>{firstBook?.rating ? `My rating: ${firstBook.rating} of 5` : "Unrated on Goodreads"}</p>
-      <p class="shelf-details-date" data-detail-date hidden></p>
-      <p class="shelf-details-label" data-detail-label>{firstBook?.noteLabel}</p>
-      <p class="shelf-details-note" data-detail-note>{firstBook?.quote}</p>
-      <div class="shelf-details-actions">
-        <a class="shelf-details-link" data-detail-link href={firstBook?.url} target="_blank" rel="noopener">View on Goodreads<span aria-hidden="true"> ↗</span></a>
-        <button type="button" class="shelf-details-copy" data-detail-copy data-book-id={firstBook?.id}>Copy link</button>
-      </div>
-      <p class="shelf-details-hint" data-detail-hint>Drag to turn the book. Press R to reset its view.</p>
-    </aside>
-    <div class="shelf-loading" data-shelf-loading role="status"><span data-shelf-loading-text>Loading the bookshelf…</span></div>
-  </div>
-
-  <p id="shelf-instructions" class="shelf-instructions" data-shelf-instructions>Drag sideways to browse · Select a book for details · Esc to return</p>
-
-  <details class="book-list-details shelf-book-picker" data-shelf-picker>
-    <summary>Choose from these {catalog.length} books</summary>
-    <ul class="book-list">
-      {catalog.map((book, index) => (
-        <li>
-          <button type="button" data-book-index={index} aria-current={index === 0 ? "true" : undefined} disabled>
-            {book.shortTitle}<span>{book.author}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  </details>
+  <script type="application/json" data-shelf-books set:html={JSON.stringify(clientBooks)}></script>
 </div>
 
 <script>
-  const shelfRoot = document.querySelector<HTMLElement>("[data-shelf-root]");
-  if (shelfRoot) {
-    let loaded = false;
-    const load = async () => {
-      if (loaded) return;
-      loaded = true;
-      const { mountShelf } = await import("./shelf/mountShelf");
-      mountShelf(shelfRoot);
-    };
+  type ShelfBook = {
+    id: string;
+    title: string;
+    shortTitle: string;
+    author: string;
+    quote: string;
+    description: string;
+    url: string;
+    coverImage: string;
+    spineBg: string;
+    spineAccent: string;
+    spineInk: string;
+    rating: number;
+    readAtLabel: string;
+    noteLabel: string;
+    category: string;
+  };
+
+  const widget = document.querySelector<HTMLElement>("[data-shelf-widget]");
+  if (widget) {
+    const dataScript = widget.querySelector<HTMLScriptElement>("[data-shelf-books]");
+    const books: ShelfBook[] = dataScript ? JSON.parse(dataScript.textContent || "[]") : [];
+    const byId = new Map(books.map((b) => [b.id, b]));
+
+    const rack = widget.querySelector<HTMLElement>("[data-shelf-rack]")!;
+    const spines = [...widget.querySelectorAll<HTMLButtonElement>("[data-spine-id]")];
+    const filterBtns = [...widget.querySelectorAll<HTMLButtonElement>("[data-shelf-filter]")];
+    const randomBtn = widget.querySelector<HTMLButtonElement>("[data-shelf-random]");
+    const counterEl = widget.querySelector<HTMLElement>("[data-shelf-counter]");
+    const prevBtn = widget.querySelector<HTMLButtonElement>("[data-spot-prev]");
+    const nextBtn = widget.querySelector<HTMLButtonElement>("[data-spot-next]");
+
+    const coverLink = widget.querySelector<HTMLAnchorElement>("[data-spot-cover-link]");
+    const coverImg = widget.querySelector<HTMLImageElement>("[data-spot-img]");
+    const fallbackBox = widget.querySelector<HTMLElement>("[data-spot-fallback]");
+    const fallbackTitle = widget.querySelector<HTMLElement>("[data-spot-fallback-title]");
+    const fallbackAuthor = widget.querySelector<HTMLElement>("[data-spot-fallback-author]");
+    const catEl = widget.querySelector<HTMLElement>("[data-spot-category]");
+    const metaEl = widget.querySelector<HTMLElement>("[data-spot-meta]");
+    const titleEl = widget.querySelector<HTMLElement>("[data-spot-title]");
+    const authorEl = widget.querySelector<HTMLElement>("[data-spot-author]");
+    const noteLabelEl = widget.querySelector<HTMLElement>("[data-spot-note-label]");
+    const noteEl = widget.querySelector<HTMLElement>("[data-spot-note]");
+    const goodreadsLink = widget.querySelector<HTMLAnchorElement>("[data-spot-link]");
+    const copyBtn = widget.querySelector<HTMLButtonElement>("[data-spot-copy]");
+
+    let activeCategory = "All";
+    let visibleIds = books.map((b) => b.id);
+    let selectedId = books[0]?.id ?? "";
+
+    if (coverImg && fallbackBox) {
+      coverImg.addEventListener("error", () => {
+        coverImg.hidden = true;
+        fallbackBox.hidden = false;
+      });
+      coverImg.addEventListener("load", () => {
+        coverImg.hidden = false;
+        fallbackBox.hidden = true;
+      });
+    }
+
+    function updateHash(bookId: string) {
+      try {
+        const url = new URL(window.location.href);
+        url.hash = `book=${encodeURIComponent(bookId)}`;
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch {}
+    }
+
+    function selectBook(bookId: string, opts: { scrollSpine?: boolean; writeHash?: boolean } = {}) {
+      const book = byId.get(bookId);
+      if (!book) return;
+      selectedId = book.id;
+
+      spines.forEach((btn) => {
+        const isCurrent = btn.dataset.spineId === selectedId;
+        btn.classList.toggle("is-selected", isCurrent);
+        btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+        if (isCurrent && opts.scrollSpine) {
+          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      });
+
+      const pos = visibleIds.indexOf(selectedId);
+      if (counterEl && pos >= 0) {
+        counterEl.textContent = `${pos + 1} of ${visibleIds.length}`;
+      }
+      if (prevBtn) prevBtn.disabled = pos <= 0;
+      if (nextBtn) nextBtn.disabled = pos < 0 || pos >= visibleIds.length - 1;
+
+      if (coverLink) {
+        coverLink.href = book.url;
+        coverLink.style.setProperty("--spine-bg", book.spineBg);
+        coverLink.style.setProperty("--spine-accent", book.spineAccent);
+        coverLink.style.setProperty("--spine-ink", book.spineInk);
+      }
+      if (fallbackTitle) fallbackTitle.textContent = book.shortTitle;
+      if (fallbackAuthor) fallbackAuthor.textContent = book.author;
+      if (coverImg && fallbackBox) {
+        if (book.coverImage) {
+          fallbackBox.hidden = true;
+          coverImg.hidden = false;
+          coverImg.alt = `Cover of ${book.title}`;
+          if (coverImg.src !== book.coverImage) coverImg.src = book.coverImage;
+        } else {
+          coverImg.hidden = true;
+          fallbackBox.hidden = false;
+        }
+      }
+
+      if (catEl) catEl.textContent = book.category;
+      if (metaEl) metaEl.textContent = `${book.rating} / 5${book.readAtLabel ? ` · Finished ${book.readAtLabel}` : ""}`;
+      if (titleEl) titleEl.textContent = book.title;
+      if (authorEl) authorEl.textContent = book.author;
+      if (noteLabelEl) noteLabelEl.textContent = book.noteLabel;
+      if (noteEl) noteEl.textContent = book.quote || book.description;
+      if (goodreadsLink) goodreadsLink.href = book.url;
+      if (copyBtn) {
+        copyBtn.dataset.bookId = book.id;
+        copyBtn.textContent = "Copy link";
+      }
+
+      if (opts.writeHash) updateHash(book.id);
+    }
+
+    function applyFilter(category: string, keepSelected = false) {
+      activeCategory = category;
+      filterBtns.forEach((btn) => {
+        const active = btn.dataset.shelfFilter === category;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      visibleIds = [];
+      spines.forEach((btn) => {
+        const match = category === "All" || btn.dataset.spineCategory === category;
+        btn.hidden = !match;
+        if (match && btn.dataset.spineId) visibleIds.push(btn.dataset.spineId);
+      });
+
+      if (!keepSelected || !visibleIds.includes(selectedId)) {
+        if (visibleIds[0]) selectBook(visibleIds[0], { scrollSpine: false, writeHash: false });
+      } else {
+        selectBook(selectedId, { scrollSpine: false, writeHash: false });
+      }
+    }
+
+    function step(delta: number) {
+      const idx = visibleIds.indexOf(selectedId);
+      if (idx < 0) return;
+      const nextIdx = Math.max(0, Math.min(visibleIds.length - 1, idx + delta));
+      if (nextIdx !== idx) selectBook(visibleIds[nextIdx], { scrollSpine: true, writeHash: true });
+    }
+
+    spines.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.spineId) selectBook(btn.dataset.spineId, { scrollSpine: true, writeHash: true });
+      });
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.shelfFilter) applyFilter(btn.dataset.shelfFilter);
+      });
+    });
+
+    prevBtn?.addEventListener("click", () => step(-1));
+    nextBtn?.addEventListener("click", () => step(1));
+
+    randomBtn?.addEventListener("click", () => {
+      if (visibleIds.length < 2) return;
+      let pick = selectedId;
+      for (let i = 0; i < 6 && pick === selectedId; i += 1) {
+        pick = visibleIds[Math.floor(Math.random() * visibleIds.length)];
+      }
+      selectBook(pick, { scrollSpine: true, writeHash: true });
+    });
+
+    widget.querySelectorAll<HTMLButtonElement>("[data-rack-scroll]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = Number(btn.dataset.rackScroll || "1");
+        rack.scrollBy({ left: dir * Math.max(260, rack.clientWidth * 0.65), behavior: "smooth" });
+      });
+    });
+
+    rack.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+      else if (event.key === "Home" && visibleIds[0]) { event.preventDefault(); selectBook(visibleIds[0], { scrollSpine: true, writeHash: true }); }
+      else if (event.key === "End" && visibleIds.length) { event.preventDefault(); selectBook(visibleIds[visibleIds.length - 1], { scrollSpine: true, writeHash: true }); }
+    });
+
+    copyBtn?.addEventListener("click", async () => {
+      const id = copyBtn.dataset.bookId;
+      if (!id) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}#book=${encodeURIComponent(id)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyBtn.textContent = "Link copied";
+        window.setTimeout(() => {
+          if (copyBtn.dataset.bookId === id) copyBtn.textContent = "Copy link";
+        }, 2000);
+      } catch {
+        window.location.hash = `book=${encodeURIComponent(id)}`;
+      }
+    });
+
+    function syncFromHash(scrollSection: boolean) {
+      const m = window.location.hash.match(/^#book=(.+)$/);
+      if (!m) return;
+      const id = decodeURIComponent(m[1]);
+      if (!byId.has(id)) return;
+      if (activeCategory !== "All") applyFilter("All", true);
+      selectBook(id, { scrollSpine: true, writeHash: false });
+      if (scrollSection) {
+        document.getElementById("bookshelf")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    // Listen for custom random-book event from Command Palette
+    window.addEventListener("shelf:random", () => {
+      if (activeCategory !== "All") applyFilter("All", true);
+      randomBtn?.click();
+      document.getElementById("bookshelf")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    window.addEventListener("hashchange", () => syncFromHash(true));
+
+    // Initial state
+    selectBook(selectedId, { scrollSpine: false, writeHash: false });
     if (window.location.hash.startsWith("#book=")) {
-      void load();
-    } else if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
-            void load();
-          }
-        },
-        { rootMargin: "320px 0px" },
-      );
-      io.observe(shelfRoot);
-    } else {
-      void load();
+      syncFromHash(true);
     }
   }
 </script>

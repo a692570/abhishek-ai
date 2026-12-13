@@ -2,7 +2,7 @@
   "publication": "Abhi’s Mixtape",
   "publicationUrl": "https://abhismixtape.substack.com",
   "feedUrl": "https://abhismixtape.substack.com/feed",
-  "syncedAt": "2026-12-13T07:21:21Z",
+  "syncedAt": "2026-12-13T07:33:50Z",
   "posts": [
     {
       "slug": "loneliness-optimized",
@@ -11,6 +11,7 @@
       "iso": "2026-02-15",
       "url": "https://abhismixtape.substack.com/p/loneliness-optimized",
       "series": "Solo",
+      "readingMinutes": 4,
       "description": "On loneliness, forced optimism, and what the feed does with other people’s pain."
     },
     {
@@ -20,6 +21,7 @@
       "iso": "2026-02-09",
       "url": "https://abhismixtape.substack.com/p/calculator-vs-employee",
       "series": "Solo",
+      "readingMinutes": 4,
       "description": "What changes when we start delegating work to AI instead of copying answers out of it."
     },
     {
@@ -29,6 +31,7 @@
       "iso": "2026-02-08",
       "url": "https://abhismixtape.substack.com/p/introducing-solo",
       "series": "Solo",
+      "readingMinutes": 1,
       "description": "Mixtape was what I read. Solo is what I think."
     },
     {
@@ -38,6 +41,7 @@
       "iso": "2025-01-18",
       "url": "https://abhismixtape.substack.com/p/the-secret-to-human-happiness-the",
       "series": "Mixtape",
+      "readingMinutes": 5,
       "description": "The secret to human happiness, the Rut Principle, and why repair beats replacement."
     },
     {
@@ -47,6 +51,7 @@
       "iso": "2024-04-21",
       "url": "https://abhismixtape.substack.com/p/how-to-diagnose-your-job-securityhow",
       "series": "Mixtape",
+      "readingMinutes": 4,
       "description": "Diagnosing job security, Ryan Gosling explaining LLMs, and weekly finds."
     },
     {
@@ -56,6 +61,7 @@
       "iso": "2024-04-07",
       "url": "https://abhismixtape.substack.com/p/the-internet-murdered-by-gen-ai-the",
       "series": "Mixtape",
+      "readingMinutes": 4,
       "description": "Generative AI and the open web, plus the anatomy of a Super Bowl ad."
     },
     {
@@ -65,6 +71,7 @@
       "iso": "2024-03-31",
       "url": "https://abhismixtape.substack.com/p/how-hollywood-launders-money-get",
       "series": "Mixtape",
+      "readingMinutes": 4,
       "description": "How Hollywood accounting works, finding a thought partner, and weekly links."
     },
     {
@@ -74,6 +81,7 @@
       "iso": "2024-03-25",
       "url": "https://abhismixtape.substack.com/p/how-instagram-beat-tiktok-give-your",
       "series": "Mixtape",
+      "readingMinutes": 4,
       "description": "How Instagram responded to TikTok and giving friends room to walk away."
     },
     {
@@ -83,6 +91,7 @@
       "iso": "2024-03-17",
       "url": "https://abhismixtape.substack.com/p/mr-beast-the-beast-of-email-marketing",
       "series": "Mixtape",
+      "readingMinutes": 4,
       "description": "MrBeast’s emails, making friends, and why we put off the things we want to do."
     },
     {
@@ -92,6 +101,7 @@
       "iso": "2024-03-10",
       "url": "https://abhismixtape.substack.com/p/how-to-be-great-time-boxed-startups",
       "series": "Mixtape",
+      "readingMinutes": 4,
       "description": "Time-boxed startups, high agency, negotiation notes, and weekly links."
     },
     {
@@ -101,6 +111,7 @@
       "iso": "2024-03-03",
       "url": "https://abhismixtape.substack.com/p/making-decisions-how-to-not-offer",
       "series": "Mixtape",
+      "readingMinutes": 3,
       "description": "Decision frameworks, rethinking free trials, and living with ambiguity."
     },
     {
@@ -110,6 +121,7 @@
       "iso": "2024-02-26",
       "url": "https://abhismixtape.substack.com/p/mixtape-1",
       "series": "Mixtape",
+      "readingMinutes": 1,
       "description": "Reddit’s IPO, ElevenLabs sound effects, Mistral’s $105M Google Doc, and breaking into Silicon Valley."
     }
   ]

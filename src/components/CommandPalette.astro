@@ -1,0 +1,263 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+<div id="cmd-palette" class="cmd-backdrop" data-cmd-src={`${base}data/search-index.json`} data-books-src={`${base}data/reading-history.json`} hidden>
+  <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Search site and quick actions">
+    <div class="cmd-head">
+      <input
+        id="cmd-input"
+        type="search"
+        placeholder="Search essays, projects, 317 books, sites, or actions…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search site"
+      />
+      <kbd class="cmd-esc">ESC</kbd>
+    </div>
+    <ul id="cmd-results" class="cmd-results" role="listbox"></ul>
+    <div class="cmd-foot">
+      <span>↑↓ navigate</span>
+      <span>↵ open</span>
+      <span>esc close</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { setSiteTheme, showToast } from "../lib/site-interactions";
+
+  type SearchItem = {
+    group: string;
+    title: string;
+    subtitle: string;
+    href?: string;
+    external?: boolean;
+    action?: "toggle-theme" | "copy-email" | "random-book";
+    keywords?: string;
+  };
+
+  const backdrop = document.getElementById("cmd-palette");
+  const input = document.getElementById("cmd-input") as HTMLInputElement | null;
+  const resultsEl = document.getElementById("cmd-results");
+
+  if (backdrop && input && resultsEl) {
+    const indexSrc = backdrop.dataset.cmdSrc || "/data/search-index.json";
+    const booksSrc = backdrop.dataset.booksSrc || "/data/reading-history.json";
+    let baseItems: SearchItem[] = [];
+    let archiveBookItems: SearchItem[] = [];
+    let loaded = false;
+    let activeIdx = 0;
+    let currentMatches: SearchItem[] = [];
+
+    const actions: SearchItem[] = [
+      { group: "Action", title: "Switch light / dark theme", subtitle: "Toggle color theme", action: "toggle-theme", keywords: "light dark mode theme" },
+      { group: "Action", title: "Copy email address", subtitle: "purdue.abhishek@gmail.com", action: "copy-email", keywords: "contact mail gmail" },
+      { group: "Action", title: "Pick a random 5-star book", subtitle: "Jump to a surprise pick on the shelf", action: "random-book", keywords: "surprise recommend book" },
+    ];
+
+    async function loadData() {
+      if (loaded) return;
+      loaded = true;
+      try {
+        const res = await fetch(indexSrc);
+        if (res.ok) baseItems = (await res.json()) as SearchItem[];
+      } catch {}
+      render();
+      // Background-load the full 317-book reading archive for deep book search
+      try {
+        const res = await fetch(booksSrc);
+        if (res.ok) {
+          const data = (await res.json()) as { books: Array<{ id: string; title: string; author: string; rating: number; url: string }> };
+          const fiveIds = new Set(baseItems.filter((i) => i.group === "5-Star Book").map((i) => i.title.toLowerCase()));
+          archiveBookItems = data.books
+            .filter((b) => !fiveIds.has(b.title.toLowerCase()))
+            .map((b) => ({
+              group: "Reading Log",
+              title: b.title,
+              subtitle: `${b.author}${b.rating ? ` · ${b.rating}/5` : ""}`,
+              href: b.url,
+              external: true,
+              keywords: `${b.title} ${b.author}`,
+            }));
+          if (input!.value.trim()) render();
+        }
+      } catch {}
+    }
+
+    const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+    function getMatches(query: string): SearchItem[] {
+      const q = norm(query.trim());
+      const pool = [...actions, ...baseItems];
+      if (!q) {
+        return [
+          ...actions,
+          ...baseItems.filter((i) => i.group === "Essay").slice(0, 3),
+          ...baseItems.filter((i) => i.group === "Project").slice(0, 3),
+          ...baseItems.filter((i) => i.group === "Page"),
+        ];
+      }
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const fullPool = [...pool, ...archiveBookItems];
+      const scored: Array<{ item: SearchItem; score: number }> = [];
+      for (const item of fullPool) {
+        const hay = norm(`${item.title} ${item.subtitle} ${item.group} ${item.keywords ?? ""}`);
+        if (!tokens.every((t) => hay.includes(t))) continue;
+        const titleNorm = norm(item.title);
+        const score = titleNorm.startsWith(q) ? 3 : titleNorm.includes(q) ? 2 : 1;
+        scored.push({ item, score });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, 14).map((s) => s.item);
+    }
+
+    function execute(item: SearchItem) {
+      close();
+      if (item.action === "toggle-theme") {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        setSiteTheme(next);
+        return;
+      }
+      if (item.action === "copy-email") {
+        navigator.clipboard?.writeText("purdue.abhishek@gmail.com").then(
+          () => showToast("copied purdue.abhishek@gmail.com"),
+          () => { window.location.href = "mailto:purdue.abhishek@gmail.com"; },
+        );
+        return;
+      }
+      if (item.action === "random-book") {
+        if (window.location.pathname === "/" || window.location.pathname === "/index.html") {
+          window.dispatchEvent(new CustomEvent("shelf:random"));
+        } else {
+          window.location.href = "/#bookshelf";
+        }
+        return;
+      }
+      if (item.href) {
+        if (item.external) window.open(item.href, "_blank", "noopener");
+        else window.location.href = item.href;
+      }
+    }
+
+    function render() {
+      currentMatches = getMatches(input!.value);
+      activeIdx = Math.min(activeIdx, Math.max(0, currentMatches.length - 1));
+      const frag = document.createDocumentFragment();
+      if (!currentMatches.length) {
+        const empty = document.createElement("li");
+        empty.className = "cmd-empty";
+        empty.textContent = "No matching essays, projects, books, or sites.";
+        frag.appendChild(empty);
+      } else {
+        currentMatches.forEach((item, idx) => {
+          const li = document.createElement("li");
+          li.className = `cmd-item${idx === activeIdx ? " is-active" : ""}`;
+          li.setAttribute("role", "option");
+          li.setAttribute("aria-selected", idx === activeIdx ? "true" : "false");
+
+          const copy = document.createElement("div");
+          copy.className = "cmd-item-copy";
+          const title = document.createElement("span");
+          title.className = "cmd-item-title";
+          title.textContent = item.title;
+          const sub = document.createElement("span");
+          sub.className = "cmd-item-sub";
+          sub.textContent = item.subtitle;
+          copy.append(title, sub);
+
+          const tag = document.createElement("span");
+          tag.className = "cmd-item-tag";
+          tag.textContent = item.group;
+
+          li.append(copy, tag);
+          li.addEventListener("mouseenter", () => {
+            activeIdx = idx;
+            highlightActive();
+          });
+          li.addEventListener("click", () => execute(item));
+          frag.appendChild(li);
+        });
+      }
+      resultsEl!.replaceChildren(frag);
+    }
+
+    function highlightActive() {
+      [...resultsEl!.children].forEach((el, idx) => {
+        el.classList.toggle("is-active", idx === activeIdx);
+        el.setAttribute("aria-selected", idx === activeIdx ? "true" : "false");
+        if (idx === activeIdx) (el as HTMLElement).scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    function open() {
+      backdrop!.hidden = false;
+      backdrop!.classList.add("is-open");
+      input!.value = "";
+      activeIdx = 0;
+      void loadData();
+      render();
+      window.requestAnimationFrame(() => input!.focus());
+    }
+
+    function close() {
+      backdrop!.classList.remove("is-open");
+      backdrop!.hidden = true;
+    }
+
+    document.querySelectorAll<HTMLButtonElement>("[data-cmd-open]").forEach((btn) => {
+      btn.addEventListener("click", open);
+    });
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) close();
+    });
+
+    input.addEventListener("input", () => {
+      activeIdx = 0;
+      render();
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (currentMatches.length) {
+          activeIdx = (activeIdx + 1) % currentMatches.length;
+          highlightActive();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (currentMatches.length) {
+          activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+          highlightActive();
+        }
+      } else if (e.key === "Enter" && currentMatches[activeIdx]) {
+        e.preventDefault();
+        execute(currentMatches[activeIdx]);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (backdrop.classList.contains("is-open")) close();
+        else open();
+      } else if (
+        e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !backdrop.classList.contains("is-open") &&
+        !(e.target instanceof HTMLElement && e.target.matches("input, textarea, select, [contenteditable]"))
+      ) {
+        e.preventDefault();
+        open();
+      } else if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
+        e.preventDefault();
+        close();
+      }
+    });
+  }
+</script>

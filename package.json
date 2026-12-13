@@ -9,12 +9,9 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@types/three": "^0.185.3",
-    "astro": "^7.1.6",
-    "three": "^0.185.1"
+    "astro": "^7.1.6"
   },
   "devDependencies": {
-    "@types/three": "^0.185.3",
     "typescript": "^5.9.0"
   }
 }

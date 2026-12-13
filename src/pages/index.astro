@@ -7,6 +7,7 @@ import ReadingHistory from "../components/ReadingHistory.astro";
 import reading from "../data/goodreads.json";
 import writingData from "../data/writing.json";
 import projectsData from "../data/projects.json";
+import beliefs from "../data/beliefs.json";
 import "../styles/shelf.css";
 
 const base = import.meta.env.BASE_URL;
@@ -66,13 +67,16 @@ function sparklinePath(points: number[], width: number, height: number): string 
       </div>
       <div class="writing-list">
         {featuredPosts.map((post) => (
-          <a class="writing-item" href={post.url} target="_blank" rel="noopener">
-            <time datetime={post.iso}>{post.date}</time>
+          <a class="writing-item" href={`${base}writing/${post.slug}/`}>
+            <time datetime={post.iso}>
+              {post.date}
+              <span class="writing-read-time">{post.readingMinutes} min</span>
+            </time>
             <div>
               <h3>{post.title}</h3>
               <p>{post.description}</p>
             </div>
-            <span class="item-arrow" aria-hidden="true">↗</span>
+            <span class="item-arrow" aria-hidden="true">→</span>
           </a>
         ))}
       </div>
@@ -80,11 +84,39 @@ function sparklinePath(points: number[], width: number, height: number): string 
         <summary>Earlier notes</summary>
         <div class="earlier-links">
           {earlierPosts.map((post) => (
-            <a href={post.url} target="_blank" rel="noopener">{post.title} <span aria-hidden="true">↗</span></a>
+            <a href={`${base}writing/${post.slug}/`}>{post.title} <span aria-hidden="true">→</span></a>
           ))}
           <a class="earlier-all" href={`${base}writing/`}>Browse the full archive ({writingData.posts.length} posts) →</a>
         </div>
       </details>
+    </section>
+
+    <section id="beliefs" aria-labelledby="beliefs-title">
+      <div class="section-heading">
+        <h2 id="beliefs-title">Some things I believe</h2>
+        <span class="section-aside">Working notes</span>
+      </div>
+      <ol class="belief-list">
+        {beliefs.map((item) => (
+          <li class="belief-item">
+            <span class="belief-num" aria-hidden="true">{item.id}</span>
+            <div class="belief-copy">
+              <p class="belief-statement">{item.statement}</p>
+              <p class="belief-detail">
+                {item.detail}{" "}
+                <a
+                  class="belief-ref"
+                  href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener" : undefined}
+                >
+                  {item.linkLabel}<span aria-hidden="true">{item.external ? " ↗" : " →"}</span>
+                </a>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <section id="projects" aria-labelledby="projects-title">
@@ -178,13 +210,9 @@ function sparklinePath(points: number[], width: number, height: number): string 
           <a class="text-link text-link-muted" href={reading.profileUrl} target="_blank" rel="noopener">Goodreads <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <p class="section-intro">Books I’ve rated five out of five on Goodreads. Pick one up, or explore my full reading history below.</p>
+      <p class="section-intro">Books I’ve rated five out of five on Goodreads. Pull any spine off the shelf to read my note, or browse the full history below.</p>
       <div class="bookshelf-frame">
         <BookShelf />
-        <noscript>
-          <style is:inline>.shelf-experience { display: none; }</style>
-          <p>The interactive shelf needs JavaScript. Browse all {reading.books.length} books at <a href={`${base}reading/`}>/reading</a>.</p>
-        </noscript>
       </div>
       <ReadingHistory />
     </section>
@@ -279,7 +307,6 @@ function sparklinePath(points: number[], width: number, height: number): string 
       if (e.key === " " || e.key === "Enter") stopListening();
     });
 
-    // Also responds to physical Right Option (AltRight) when on the page outside form inputs
     document.addEventListener("keydown", (e) => {
       if (e.code === "AltRight" && !e.repeat) {
         if (e.target instanceof HTMLElement && e.target.matches("input, textarea, select")) return;
