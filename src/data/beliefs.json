@@ -1,53 +1,47 @@
 [
   {
     "id": "01",
-    "statement": "Delegation changes more than assistance.",
-    "detail": "Copying answers out of AI saves minutes. Handing it real work forces you to rethink what the job is.",
-    "linkLabel": "Calculator vs. Employee",
-    "href": "/writing/calculator-vs-employee/"
+    "statement": "Being wrong fast is a superpower.",
+    "detail": "The cost of a bad take is near zero. The cost of never taking one compounds."
   },
   {
     "id": "02",
-    "statement": "Forced optimism on social feeds is a quiet kind of cruelty.",
-    "detail": "Telling someone who is lonely to rebrand it as \"main character energy\" serves the algorithm, not the person.",
-    "linkLabel": "Loneliness, optimized",
-    "href": "/writing/loneliness-optimized/"
+    "statement": "Ship one thing completely over five things partially.",
+    "detail": "Half-done features are debt disguised as progress."
   },
   {
     "id": "03",
-    "statement": "Build the software you wish existed before pitching anyone else.",
-    "detail": "If I will not hold the shortcut key twenty times a day myself, nobody else should have to.",
-    "linkLabel": "Bolo",
-    "href": "https://a692570.github.io/bolo/",
-    "external": true
+    "statement": "The cheapest model wins. The cheapest model also loses.",
+    "detail": "Know which game you’re playing."
   },
   {
     "id": "04",
-    "statement": "Control the side of the line that is yours, and drop the rest.",
-    "detail": "Most wasted energy comes from negotiating with outcomes that were never up to you.",
-    "linkLabel": "The Manual (Epictetus)",
-    "href": "#book=34946912"
+    "statement": "The best story wins, not the best idea.",
+    "detail": "You can build the right thing and go unnoticed while someone else explains an old thing in a new way and changes how people think."
   },
   {
     "id": "05",
-    "statement": "Price curves tell you more than launch keynotes.",
-    "detail": "Watching flagship token economics shift month by month strips away most of the hype.",
-    "linkLabel": "LLM Price Chart",
-    "href": "https://a692570.github.io/llm-price-chart/",
-    "external": true
+    "statement": "Brevity is the hardest form of respect.",
+    "detail": "If the explanation is longer than the implementation, the abstraction is wrong."
   },
   {
     "id": "06",
-    "statement": "Writing is how you find out what you actually think.",
-    "detail": "Curating other people’s links is safe. Putting your own claim on the page is where the real work starts.",
-    "linkLabel": "Introducing Solo",
-    "href": "/writing/introducing-solo/"
+    "statement": "The difference between good and great is the last 10% nobody wants to do.",
+    "detail": ""
   },
   {
     "id": "07",
-    "statement": "Read widely, and keep notes on the five-star ones.",
-    "detail": "Three hundred books blur together unless you write down the part that stayed with you.",
-    "linkLabel": "Bookshelf",
-    "href": "#bookshelf"
+    "statement": "Reliability is a feature.",
+    "detail": "Every outage is a broken promise, and promises compound in both directions."
+  },
+  {
+    "id": "08",
+    "statement": "Hedging is intellectual cowardice disguised as nuance.",
+    "detail": "Pick a side. Being wrong sometimes is the price of being useful."
+  },
+  {
+    "id": "09",
+    "statement": "Nothing is free.",
+    "detail": "Every decision, every hire, every feature, every shortcut has a price. The only question is whether you know what it is before you pay."
   }
 ]

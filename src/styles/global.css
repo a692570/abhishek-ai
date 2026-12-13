@@ -132,7 +132,6 @@ h2 { font-size: 2.1rem; letter-spacing: -.025em; line-height: 1.15; }
 .belief-num { font: .7rem/1.6 var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
 .belief-statement { font-size: .98rem; font-weight: 500; color: var(--text); line-height: 1.45; margin-bottom: .3rem; }
 .belief-detail { font-size: .84rem; color: var(--text-secondary); line-height: 1.65; max-width: 640px; }
-.belief-ref { font-size: .76rem; white-space: nowrap; text-decoration: none; margin-left: .2rem; }
 
 /* Native Essay Reader (/writing/[slug]) */
 .essay-shell { padding: 2.2rem 0 4rem; }

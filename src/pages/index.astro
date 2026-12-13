@@ -93,8 +93,7 @@ function sparklinePath(points: number[], width: number, height: number): string 
 
     <section id="beliefs" aria-labelledby="beliefs-title">
       <div class="section-heading">
-        <h2 id="beliefs-title">Some things I believe</h2>
-        <span class="section-aside">Working notes</span>
+        <h2 id="beliefs-title">Things I believe</h2>
       </div>
       <ol class="belief-list">
         {beliefs.map((item) => (
@@ -102,17 +101,7 @@ function sparklinePath(points: number[], width: number, height: number): string 
             <span class="belief-num" aria-hidden="true">{item.id}</span>
             <div class="belief-copy">
               <p class="belief-statement">{item.statement}</p>
-              <p class="belief-detail">
-                {item.detail}{" "}
-                <a
-                  class="belief-ref"
-                  href={item.href}
-                  target={item.external ? "_blank" : undefined}
-                  rel={item.external ? "noopener" : undefined}
-                >
-                  {item.linkLabel}<span aria-hidden="true">{item.external ? " ↗" : " →"}</span>
-                </a>
-              </p>
+              {item.detail && <p class="belief-detail">{item.detail}</p>}
             </div>
           </li>
         ))}

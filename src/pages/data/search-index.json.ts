@@ -61,9 +61,8 @@ export const GET: APIRoute = () => {
     ...beliefs.map((b) => ({
       group: "Belief",
       title: b.statement,
-      subtitle: b.detail,
-      href: b.href.startsWith("#") ? `/${b.href}` : b.href,
-      external: Boolean(b.external),
+      subtitle: b.detail || "Things I believe",
+      href: "/#beliefs",
     })),
   ];
 
