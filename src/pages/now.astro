@@ -1,0 +1,73 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteNav from "../components/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import reading from "../data/goodreads.json";
+import projectsData from "../data/projects.json";
+import writingData from "../data/writing.json";
+
+const base = import.meta.env.BASE_URL;
+const recentBooks = reading.books.slice(0, 4);
+const latestPost = writingData.posts[0];
+---
+<Layout title="Now · Abhishek Sharma" description="What Abhishek Sharma is working on, building, and reading in San Francisco right now.">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+  <SiteNav active="now" />
+
+  <header class="subpage-header">
+    <h1>Now<span class="name-dot">.</span></h1>
+    <p class="intro-note">A short snapshot of what has my attention right now in San Francisco. Updated December 2026.</p>
+  </header>
+
+  <main id="main" class="now-grid">
+    <section aria-labelledby="now-work">
+      <div class="section-heading"><h2 id="now-work">Work</h2></div>
+      <div class="now-copy">
+        <p>Leading technical product marketing for Voice AI and real-time communications infrastructure at <a href="https://telnyx.com" target="_blank" rel="noopener">Telnyx</a>: speech-to-text, text-to-speech, inference, and the agent plumbing underneath live phone calls.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="now-building">
+      <div class="section-heading">
+        <h2 id="now-building">Building</h2>
+        <a class="text-link" href={`${base}#projects`}>All projects</a>
+      </div>
+      <ul class="now-list">
+        <li><a href={projectsData.featured.liveUrl} target="_blank" rel="noopener">Bolo</a>: keeping macOS voice dictation fast and reliable across apps (now at v1.9.9).</li>
+        <li><a href={projectsData.primary[0].liveUrl} target="_blank" rel="noopener">LLM Price Chart</a>: tracking flagship output pricing as providers reprice every few weeks.</li>
+        <li><a href={projectsData.primary[1].liveUrl} target="_blank" rel="noopener">Awesome Product Marketing</a>: adding practical AI-era PMM resources as they earn a spot.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="now-reading">
+      <div class="section-heading">
+        <h2 id="now-reading">Recently finished</h2>
+        <a class="text-link" href={`${base}reading/`}>All {reading.books.length} books</a>
+      </div>
+      <ul class="now-list">
+        {recentBooks.map((book) => (
+          <li>
+            <a href={book.url} target="_blank" rel="noopener">{book.title}</a>
+            <span class="now-muted"> by {book.author}{book.rating ? ` (${book.rating}/5)` : ""}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {latestPost && (
+      <section aria-labelledby="now-writing">
+        <div class="section-heading">
+          <h2 id="now-writing">Latest essay</h2>
+          <a class="text-link" href={`${base}writing/`}>Archive</a>
+        </div>
+        <div class="now-copy">
+          <p><a href={latestPost.url} target="_blank" rel="noopener">{latestPost.title}</a> ({latestPost.date}): {latestPost.description}</p>
+        </div>
+      </section>
+    )}
+  </main>
+
+  <SiteFooter />
+</div>
+</Layout>

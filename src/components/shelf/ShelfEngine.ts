@@ -172,6 +172,7 @@ export class ShelfEngine {
   private resizeObserver: ResizeObserver;
   private mode: ShelfMode = "browse";
   private isDarkMode = false;
+  private dayPhase = "afternoon";
   private selectedIndex: number | null = null;
   private activeIndex = 0;
   private presentedIndex: number | null = 0;
@@ -234,6 +235,7 @@ export class ShelfEngine {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.setClearColor(0x000000, 0);
     this.isDarkMode = document.documentElement.dataset.theme === "dark";
+    this.dayPhase = document.documentElement.dataset.hour || "afternoon";
 
     this.camera = new THREE.PerspectiveCamera(27, 1, 0.08, 80);
     this.camera.position.copy(browseCamera);
@@ -1517,10 +1519,31 @@ export class ShelfEngine {
     };
   }
 
+  private getLightingPalette(dark: boolean, phase: string) {
+    const lightPhases: Record<string, { key: string; keyInt: number; bounce: string; bounceInt: number }> = {
+      dawn: { key: "#ffe7cc", keyInt: 4.3, bounce: "#e39b74", bounceInt: 1.45 },
+      morning: { key: "#fff6e7", keyInt: 4.7, bounce: "#d79b72", bounceInt: 1.2 },
+      afternoon: { key: "#fff7ea", keyInt: 4.6, bounce: "#d79b72", bounceInt: 1.2 },
+      evening: { key: "#ffdfb8", keyInt: 4.4, bounce: "#de8a5a", bounceInt: 1.6 },
+      night: { key: "#f2e8d8", keyInt: 4.2, bounce: "#c78762", bounceInt: 1.35 },
+    };
+    const darkPhases: Record<string, { key: string; keyInt: number; bounce: string; bounceInt: number }> = {
+      dawn: { key: "#ffe7cc", keyInt: 5.2, bounce: "#ea9564", bounceInt: 3.6 },
+      morning: { key: "#fff8e8", keyInt: 5.5, bounce: "#e89060", bounceInt: 3.4 },
+      afternoon: { key: "#fff8e8", keyInt: 5.5, bounce: "#e89060", bounceInt: 3.5 },
+      evening: { key: "#ffe0ba", keyInt: 5.3, bounce: "#ee8852", bounceInt: 3.9 },
+      night: { key: "#f4eadc", keyInt: 5.1, bounce: "#d98255", bounceInt: 3.3 },
+    };
+    return (dark ? darkPhases : lightPhases)[phase] ?? (dark ? darkPhases.afternoon : lightPhases.afternoon);
+  }
+
   refreshTheme() {
     const dark = document.documentElement.dataset.theme === "dark";
-    if (this.isDarkMode === dark) return;
+    const phase = document.documentElement.dataset.hour || "afternoon";
+    if (this.isDarkMode === dark && this.dayPhase === phase) return;
     this.isDarkMode = dark;
+    this.dayPhase = phase;
+    const lighting = this.getLightingPalette(dark, phase);
     if (this.scene.fog instanceof THREE.Fog) {
       this.scene.fog.color.set(dark ? "#0a0a0a" : "#eee8db");
       this.scene.fog.near = dark ? 6 : 10;
@@ -1533,11 +1556,11 @@ export class ShelfEngine {
         object.intensity = dark ? 0.4 : 2.4;
       } else if (object instanceof THREE.DirectionalLight) {
         const key = object.name === "shelfKeyLight";
-        object.color.set(key ? (dark ? "#fff8e8" : "#fff6e7") : (dark ? "#7a8aB0" : "#c8d5e5"));
-        object.intensity = key ? (dark ? 5.5 : 4.6) : (dark ? 3.5 : 2.1);
+        object.color.set(key ? lighting.key : (dark ? "#7a8aB0" : "#c8d5e5"));
+        object.intensity = key ? lighting.keyInt : (dark ? 3.5 : 2.1);
       } else if (object instanceof THREE.PointLight) {
-        object.color.set(dark ? "#e89060" : "#d79b72");
-        object.intensity = dark ? 3.5 : 1.2;
+        object.color.set(lighting.bounce);
+        object.intensity = lighting.bounceInt;
       } else if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
         if (object.name === "shelfWall") object.material.color.set(dark ? "#0a0a0a" : "#eee8db");
         if (object.name === "shelfGround") object.material.color.set(dark ? "#080808" : "#e7dfd0");

@@ -1,0 +1,26 @@
+# Abhishek Sharma
+
+> Personal website of Abhishek Sharma. Senior Technical Product Marketing Manager working on voice AI and real-time infrastructure at Telnyx. Based in San Francisco.
+
+## Pages
+- Home: https://abhisheksharma.si/
+- Writing archive: https://abhisheksharma.si/writing/
+- Reading history (317 books): https://abhisheksharma.si/reading/
+- Now: https://abhisheksharma.si/now/
+- Sites I like: https://abhisheksharma.si/sites/
+- RSS feed: https://abhisheksharma.si/rss.xml
+
+## Selected Projects
+- Bolo (macOS voice dictation powered by Telnyx AI): https://a692570.github.io/bolo/ | https://github.com/a692570/bolo
+- LLM Price Chart (flagship API pricing tracker): https://a692570.github.io/llm-price-chart/ | https://github.com/a692570/llm-price-chart
+- Awesome Product Marketing (AI-era PMM resources): https://a692570.github.io/awesome-product-marketing/ | https://github.com/a692570/awesome-product-marketing
+- Deckmason (AI presentation skill for coding agents): https://github.com/a692570/deckmason
+- Design Extractor (Chrome extension for design tokens): https://github.com/a692570/design-extractor
+- Podcast Transcriber (CLI + MCP server): https://github.com/a692570/podcast-transcriber
+
+## Profiles
+- GitHub: https://github.com/a692570
+- LinkedIn: https://www.linkedin.com/in/absheksharma
+- X: https://x.com/A_shek_Sharma
+- Substack: https://abhismixtape.substack.com
+- Goodreads: https://www.goodreads.com/user/show/50942938-abhishek-sharma

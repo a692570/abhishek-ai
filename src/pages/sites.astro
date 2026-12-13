@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteNav from "../components/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import sites from "../data/sites.json";
+---
+<Layout title="Sites I like · Abhishek Sharma" description="A hand-picked directory of personal websites with real point of view, craft, and voice.">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+  <SiteNav active="sites" />
+
+  <header class="subpage-header">
+    <h1>Sites I like<span class="name-dot">.</span></h1>
+    <p class="intro-note">Personal pages I keep coming back to when thinking about typography, pacing, interactive touches, and writing like a person instead of a brochure.</p>
+  </header>
+
+  <main id="main">
+    <section aria-labelledby="sites-list-title">
+      <div class="section-heading">
+        <h2 id="sites-list-title">{sites.length} personal sites</h2>
+        <span class="section-aside">Verified links</span>
+      </div>
+      <div class="sites-list">
+        {sites.map((site) => (
+          <a class="site-entry" href={site.url} target="_blank" rel="noopener">
+            <div class="site-entry-meta">
+              <span class="site-entry-name">{site.name}</span>
+              <span class="site-entry-role">{site.role}</span>
+            </div>
+            <p class="site-entry-note">{site.note}</p>
+            <span class="item-arrow" aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</div>
+</Layout>

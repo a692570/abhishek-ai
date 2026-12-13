@@ -1,0 +1,116 @@
+{
+  "publication": "Abhi’s Mixtape",
+  "publicationUrl": "https://abhismixtape.substack.com",
+  "feedUrl": "https://abhismixtape.substack.com/feed",
+  "syncedAt": "2026-12-13T07:21:21Z",
+  "posts": [
+    {
+      "slug": "loneliness-optimized",
+      "title": "Loneliness, optimized",
+      "date": "Feb 15, 2026",
+      "iso": "2026-02-15",
+      "url": "https://abhismixtape.substack.com/p/loneliness-optimized",
+      "series": "Solo",
+      "description": "On loneliness, forced optimism, and what the feed does with other people’s pain."
+    },
+    {
+      "slug": "calculator-vs-employee",
+      "title": "Calculator vs. Employee",
+      "date": "Feb 9, 2026",
+      "iso": "2026-02-09",
+      "url": "https://abhismixtape.substack.com/p/calculator-vs-employee",
+      "series": "Solo",
+      "description": "What changes when we start delegating work to AI instead of copying answers out of it."
+    },
+    {
+      "slug": "introducing-solo",
+      "title": "Introducing Solo",
+      "date": "Feb 8, 2026",
+      "iso": "2026-02-08",
+      "url": "https://abhismixtape.substack.com/p/introducing-solo",
+      "series": "Solo",
+      "description": "Mixtape was what I read. Solo is what I think."
+    },
+    {
+      "slug": "the-secret-to-human-happiness-the",
+      "title": "Mixtape #9: Human Happiness, The Rut Principle",
+      "date": "Jan 18, 2025",
+      "iso": "2025-01-18",
+      "url": "https://abhismixtape.substack.com/p/the-secret-to-human-happiness-the",
+      "series": "Mixtape",
+      "description": "The secret to human happiness, the Rut Principle, and why repair beats replacement."
+    },
+    {
+      "slug": "how-to-diagnose-your-job-securityhow",
+      "title": "Mixtape #8: Job Security, LLMs Explained",
+      "date": "Apr 21, 2024",
+      "iso": "2024-04-21",
+      "url": "https://abhismixtape.substack.com/p/how-to-diagnose-your-job-securityhow",
+      "series": "Mixtape",
+      "description": "Diagnosing job security, Ryan Gosling explaining LLMs, and weekly finds."
+    },
+    {
+      "slug": "the-internet-murdered-by-gen-ai-the",
+      "title": "Mixtape #7: Gen AI and the Open Web",
+      "date": "Apr 7, 2024",
+      "iso": "2024-04-07",
+      "url": "https://abhismixtape.substack.com/p/the-internet-murdered-by-gen-ai-the",
+      "series": "Mixtape",
+      "description": "Generative AI and the open web, plus the anatomy of a Super Bowl ad."
+    },
+    {
+      "slug": "how-hollywood-launders-money-get",
+      "title": "Mixtape #6: Hollywood Accounting, Thought Partners",
+      "date": "Mar 31, 2024",
+      "iso": "2024-03-31",
+      "url": "https://abhismixtape.substack.com/p/how-hollywood-launders-money-get",
+      "series": "Mixtape",
+      "description": "How Hollywood accounting works, finding a thought partner, and weekly links."
+    },
+    {
+      "slug": "how-instagram-beat-tiktok-give-your",
+      "title": "Mixtape #5: Instagram vs. TikTok",
+      "date": "Mar 25, 2024",
+      "iso": "2024-03-25",
+      "url": "https://abhismixtape.substack.com/p/how-instagram-beat-tiktok-give-your",
+      "series": "Mixtape",
+      "description": "How Instagram responded to TikTok and giving friends room to walk away."
+    },
+    {
+      "slug": "mr-beast-the-beast-of-email-marketing",
+      "title": "Mixtape #4: MrBeast’s Emails, Making Friends",
+      "date": "Mar 17, 2024",
+      "iso": "2024-03-17",
+      "url": "https://abhismixtape.substack.com/p/mr-beast-the-beast-of-email-marketing",
+      "series": "Mixtape",
+      "description": "MrBeast’s emails, making friends, and why we put off the things we want to do."
+    },
+    {
+      "slug": "how-to-be-great-time-boxed-startups",
+      "title": "Mixtape #3: Time-Boxed Startups, High Agency",
+      "date": "Mar 10, 2024",
+      "iso": "2024-03-10",
+      "url": "https://abhismixtape.substack.com/p/how-to-be-great-time-boxed-startups",
+      "series": "Mixtape",
+      "description": "Time-boxed startups, high agency, negotiation notes, and weekly links."
+    },
+    {
+      "slug": "making-decisions-how-to-not-offer",
+      "title": "Mixtape #2: Making Decisions, Rethinking Free Trials",
+      "date": "Mar 3, 2024",
+      "iso": "2024-03-03",
+      "url": "https://abhismixtape.substack.com/p/making-decisions-how-to-not-offer",
+      "series": "Mixtape",
+      "description": "Decision frameworks, rethinking free trials, and living with ambiguity."
+    },
+    {
+      "slug": "mixtape-1",
+      "title": "Mixtape #1: Reddit IPO, Sound Gen, Mistral",
+      "date": "Feb 26, 2024",
+      "iso": "2024-02-26",
+      "url": "https://abhismixtape.substack.com/p/mixtape-1",
+      "series": "Mixtape",
+      "description": "Reddit’s IPO, ElevenLabs sound effects, Mistral’s $105M Google Doc, and breaking into Silicon Valley."
+    }
+  ]
+}

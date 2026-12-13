@@ -1,0 +1,94 @@
+{
+  "featured": {
+    "name": "Bolo",
+    "meta": "Voice dictation · macOS · v1.9.9",
+    "tagline": "Hold a key to dictate into any app.",
+    "description": "Release it to paste your words and get back to work. Powered by Telnyx AI.",
+    "liveUrl": "https://a692570.github.io/bolo/",
+    "repoUrl": "https://github.com/a692570/bolo",
+    "cta": "Meet Bolo"
+  },
+  "primary": [
+    {
+      "name": "LLM Price Chart",
+      "slug": "llm-price-chart",
+      "liveUrl": "https://a692570.github.io/llm-price-chart/",
+      "repoUrl": "https://github.com/a692570/llm-price-chart",
+      "description": "A running record of flagship model API prices from Jan 2025 to Nov 2026. Perspective on how quickly the economics shift.",
+      "sparkline": {
+        "range": "Jan 25 - Nov 26 · $/1M output tokens (log)",
+        "series": [
+          {
+            "label": "OpenAI",
+            "latest": "$40",
+            "color": "#4ea885",
+            "points": [15, 15, 10, 10, 10, 10, 10, 10, 10, 10, 10, 8, 8, 10, 15, 30, 30, 30, 30, 30, 50, 50, 40]
+          },
+          {
+            "label": "Anthropic",
+            "latest": "$40",
+            "color": "#e7a17d",
+            "points": [75, 75, 75, 75, 75, 75, 75, 15, 15, 15, 15, 25, 25, 25, 25, 25, 25, 50, 50, 50, 50, 50, 40]
+          },
+          {
+            "label": "Google",
+            "latest": "$10",
+            "color": "#6da6db",
+            "points": [0.4, 0.4, 0.4, 0.4, 10, 10, 10, 10, 10, 10, 10, 10, 12, 12, 12, 12, 12, 12, 12, 12, 12, 10, 10]
+          },
+          {
+            "label": "DeepSeek",
+            "latest": "$1.98",
+            "color": "#a49ce6",
+            "points": [2.19, 2.19, 0.88, 0.88, 0.88, 0.88, 0.88, 1.1, 1.1, 1.1, 1.1, 0.38, 0.38, 0.38, 0.38, 0.38, 0.87, 0.87, 0.87, 1.98, 1.98, 1.98, 1.98]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Awesome Product Marketing",
+      "slug": "awesome-product-marketing",
+      "liveUrl": "https://a692570.github.io/awesome-product-marketing/",
+      "repoUrl": "https://github.com/a692570/awesome-product-marketing",
+      "description": "A curated, opinionated list of AI-era resources for product marketers at developer-focused companies."
+    },
+    {
+      "name": "Deckmason",
+      "slug": "deckmason",
+      "repoUrl": "https://github.com/a692570/deckmason",
+      "description": "Presentation tools for coding agents, from HTML slide decks to PDF and PowerPoint."
+    }
+  ],
+  "more": [
+    {
+      "name": "Design Extractor",
+      "slug": "design-extractor",
+      "repoUrl": "https://github.com/a692570/design-extractor",
+      "description": "Chrome extension that turns any website’s CSS tokens, components, and animations into a markdown design system."
+    },
+    {
+      "name": "Podcast Transcriber",
+      "slug": "podcast-transcriber",
+      "repoUrl": "https://github.com/a692570/podcast-transcriber",
+      "description": "CLI and MCP server for transcribing podcast episodes with Gemini, OpenAI Whisper, or local Whisper."
+    },
+    {
+      "name": "Nudge",
+      "slug": "nudge",
+      "repoUrl": "https://github.com/a692570/nudge",
+      "description": "Installable dreamlining protocol for coding agents that turns wants into scheduled steps."
+    },
+    {
+      "name": "HourlyChime",
+      "slug": "HourlyChime",
+      "repoUrl": "https://github.com/a692570/HourlyChime",
+      "description": "Minimal macOS menu bar app for hourly chimes and Pomodoro focus blocks."
+    },
+    {
+      "name": "Substack OPML Export",
+      "slug": "substack-opml-export",
+      "repoUrl": "https://github.com/a692570/substack-opml-export",
+      "description": "Export your Substack subscriptions as an OPML file for any RSS reader."
+    }
+  ]
+}

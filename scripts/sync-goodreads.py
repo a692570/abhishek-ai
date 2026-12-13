@@ -164,6 +164,28 @@ def sync(csv_path, expected_count, output=OUTPUT):
     finally:
         if temporary and temporary.exists():
             temporary.unlink()
+    if output == OUTPUT:
+        public_history = OUTPUT.parent.parent.parent / "public" / "data" / "reading-history.json"
+        public_history.parent.mkdir(parents=True, exist_ok=True)
+        slim = {
+            "profileUrl": snapshot["profileUrl"],
+            "shelfUrl": snapshot["shelfUrl"],
+            "syncedAt": snapshot["syncedAt"],
+            "books": [
+                {
+                    "id": b["id"],
+                    "title": b["title"],
+                    "author": b["author"],
+                    "rating": b.get("rating", 0),
+                    "readAt": b.get("readAt"),
+                    "url": b["url"],
+                    "review": b.get("review") or None,
+                    "reviewUrl": b.get("reviewUrl") or None,
+                }
+                for b in snapshot["books"]
+            ],
+        }
+        public_history.write_text(json.dumps(slim, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return snapshot
 
 

@@ -1,0 +1,102 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteNav from "../components/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import reading from "../data/goodreads.json";
+import { catalog } from "../components/shelf/catalog";
+import "../styles/shelf.css";
+
+const base = import.meta.env.BASE_URL;
+const dateLabel = (date: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+
+const syncedLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(new Date(reading.syncedAt));
+---
+<Layout title="Reading · Abhishek Sharma" description={`All ${reading.books.length} books Abhishek Sharma has logged on Goodreads, plus ${catalog.length} five-star picks with notes.`}>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+  <SiteNav active="reading" />
+
+  <header class="subpage-header">
+    <h1>Reading<span class="name-dot">.</span></h1>
+    <p class="intro-note">All {reading.books.length} books from my <a href={reading.shelfUrl} target="_blank" rel="noopener">Goodreads Read shelf</a>, latest additions first. The {catalog.length} five-star picks with notes live on the <a href={`${base}#bookshelf`}>3D bookshelf</a>.</p>
+  </header>
+
+  <main id="main">
+    <section aria-labelledby="reading-archive-title">
+      <div class="section-heading">
+        <h2 id="reading-archive-title">Full history</h2>
+        <span class="section-aside">Updated {syncedLabel}</span>
+      </div>
+
+      <div class="reading-search" id="reading-page-search" hidden>
+        <label for="reading-page-query">Search by title or author</label>
+        <div class="reading-search-row">
+          <input id="reading-page-query" type="search" placeholder="Find a book…" autocomplete="off" aria-controls="reading-page-list" />
+          <button type="button" class="reading-clear" id="reading-page-clear" hidden>Clear</button>
+        </div>
+      </div>
+      <p class="reading-count" id="reading-page-count" role="status" aria-live="polite" hidden></p>
+
+      <ul class="reading-books" id="reading-page-list">
+        {reading.books.map((book) => (
+          <li class="reading-book" data-search={`${book.title} ${book.author}`}>
+            <div class="reading-book-copy">
+              <a href={book.url} target="_blank" rel="noopener" class="reading-book-title">{book.title}</a>
+              <p class="reading-book-author">{book.author}</p>
+              {book.review && <p class="reading-review">{book.review}</p>}
+              {book.review && book.reviewUrl && <a href={book.reviewUrl} target="_blank" rel="noopener" class="reading-review-link">My review on Goodreads <span aria-hidden="true">↗</span></a>}
+            </div>
+            <div class="reading-book-meta">
+              <span class="reading-rating">{book.rating ? `${book.rating} / 5` : "Unrated"}</span>
+              {book.readAt && <time datetime={book.readAt}>Read {dateLabel(book.readAt)}</time>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <SiteFooter />
+</div>
+
+<script>
+  const search = document.getElementById("reading-page-search");
+  const input = document.getElementById("reading-page-query") as HTMLInputElement | null;
+  const clear = document.getElementById("reading-page-clear") as HTMLButtonElement | null;
+  const count = document.getElementById("reading-page-count");
+  const list = document.getElementById("reading-page-list");
+  if (search && input && clear && count && list) {
+    const rows = [...list.querySelectorAll<HTMLLIElement>(".reading-book")];
+    const normalize = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+    const keys = rows.map((row) => normalize(row.dataset.search ?? ""));
+    const render = () => {
+      const q = normalize(input.value);
+      let shown = 0;
+      rows.forEach((row, i) => {
+        const hit = !q || keys[i].includes(q);
+        row.hidden = !hit;
+        if (hit) shown += 1;
+      });
+      count.textContent = shown
+        ? `Showing ${shown} of ${rows.length} ${q ? "matching " : ""}books`
+        : "No books match that search. Try another title or author.";
+      clear.hidden = !input.value;
+    };
+    input.addEventListener("input", render);
+    clear.addEventListener("click", () => { input.value = ""; render(); input.focus(); });
+    search.hidden = false;
+    count.hidden = false;
+    render();
+  }
+</script>
+</Layout>

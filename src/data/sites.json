@@ -1,0 +1,104 @@
+[
+  {
+    "name": "Ahmed Dahbi",
+    "url": "https://dahbiahmed.com/",
+    "role": "Product leader",
+    "note": "A portrait that follows your cursor and a 3D bookshelf where you can pull books off and inspect them. Direct inspiration for two pieces of this site."
+  },
+  {
+    "name": "Rafa Conde",
+    "url": "https://rafa.design/",
+    "role": "Designer & developer",
+    "note": "Tight personal framing, crisp pacing, and zero filler."
+  },
+  {
+    "name": "David Darnes",
+    "url": "https://darn.es/",
+    "role": "Front-end & technical writing",
+    "note": "Simple, direct personal publication with a memorable footer."
+  },
+  {
+    "name": "Aryan Sharma",
+    "url": "https://www.aryxnsharma.com/",
+    "role": "Founder",
+    "note": "Plain-spoken writing and a strong \"some things I believe\" section."
+  },
+  {
+    "name": "Anna Cheng",
+    "url": "https://annacheng8.vercel.app/",
+    "role": "Creative engineer",
+    "note": "One metaphor owns the entire page: a skydive where scroll drives altitude and speed past each project."
+  },
+  {
+    "name": "Calissa",
+    "url": "https://calissa.ai/",
+    "role": "AI safety & evals",
+    "note": "The scene shifts with actual time of day, paired with a dual Singapore/SF clock and ambient sound."
+  },
+  {
+    "name": "Ryan Choi",
+    "url": "https://jinhyuk.org/",
+    "role": "Chief of Staff",
+    "note": "A Korean manuscript grid filled with hand-drawn moments from his life. Tap any square to read the story."
+  },
+  {
+    "name": "Krishna Gupta",
+    "url": "https://krishnagupta.web.app/",
+    "role": "Mobile engineer",
+    "note": "Personal voice throughout, including a contact block written like a real chat transcript."
+  },
+  {
+    "name": "Elliot Hu",
+    "url": "https://elliothu.me/",
+    "role": "Founder & CTO",
+    "note": "Playful OS metaphor with interactive project stories and a Now Playing strip."
+  },
+  {
+    "name": "Gordon Tu",
+    "url": "https://gordontu.com/",
+    "role": "Design engineer",
+    "note": "Maps, data viz, and dry self-aware copy about the tools behind the work."
+  },
+  {
+    "name": "Mason Wong",
+    "url": "https://www.mason-wong.com/",
+    "role": "Design consultant",
+    "note": "Clean bilingual typography pairing English headings with vertical Chinese echoes."
+  },
+  {
+    "name": "Jonathan Girton",
+    "url": "https://girtonian.com/",
+    "role": "Creative technologist",
+    "note": "Paper-collage personality with easter eggs built around \"evidence of thinking, not just a screen parade.\""
+  },
+  {
+    "name": "Lee Robinson",
+    "url": "https://leerob.com/",
+    "role": "Developer experience",
+    "note": "Fast, readable writing index with nothing getting in the way of the posts."
+  },
+  {
+    "name": "Wes Kao",
+    "url": "https://www.weskao.com/",
+    "role": "Writer & educator",
+    "note": "Fast, minimalist, and completely led by clear essays."
+  },
+  {
+    "name": "Brian Lovin",
+    "url": "https://brianlovin.com/sites",
+    "role": "Designer & founder",
+    "note": "A curated directory of great personal sites across the web. The reason this page exists."
+  },
+  {
+    "name": "Cole Gottdank",
+    "url": "https://colegottdank.com/",
+    "role": "GTM engineer",
+    "note": "Commits fully to a single joke: the whole site is a parody vertical feed where the site itself is the portfolio."
+  },
+  {
+    "name": "Bruno Simon",
+    "url": "https://bruno-simon.com/",
+    "role": "Creative developer",
+    "note": "Drive a miniature car around a 3D world to browse his work. A benchmark for WebGL craft."
+  }
+]

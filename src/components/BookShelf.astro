@@ -1,0 +1,96 @@
+---
+import { catalog } from "./shelf/catalog";
+const firstBook = catalog[0];
+---
+<div class="shelf-experience is-browsing" data-shelf-root>
+  <div class="shelf-toolbar" aria-label="Bookshelf controls">
+    <div class="shelf-navigation" role="group" aria-label="Choose a book">
+      <button type="button" class="shelf-step" data-shelf-prev aria-label="Previous book" disabled><span aria-hidden="true">←</span><span class="shelf-step-label">Previous</span></button>
+      <span class="shelf-position" data-shelf-position aria-live="polite" aria-atomic="true">1 of {catalog.length}</span>
+      <button type="button" class="shelf-step" data-shelf-next aria-label="Next book" disabled><span class="shelf-step-label">Next</span><span aria-hidden="true">→</span></button>
+    </div>
+    <button type="button" class="shelf-action" data-shelf-action disabled>Open book</button>
+  </div>
+
+  {firstBook && (
+    <div class="shelf-preview-bar" aria-live="polite">
+      <div class="shelf-preview-copy">
+        <span class="shelf-preview-head">
+          <strong data-shelf-preview-title>{firstBook.shortTitle}</strong>
+          <span class="shelf-preview-author" data-shelf-preview-author>{firstBook.author}</span>
+        </span>
+        <p class="shelf-preview-note" data-shelf-preview-note>{firstBook.quote || firstBook.description}</p>
+      </div>
+      <button type="button" class="shelf-preview-open" data-shelf-preview-open disabled>Read note</button>
+    </div>
+  )}
+
+  <div class="shelf-stage">
+    <p class="shelf-fallback" data-shelf-fallback hidden>The 3D shelf is unavailable in this browser. Choose a title below to see its details.</p>
+    <canvas
+      data-shelf-canvas
+      class="shelf-canvas"
+      tabindex="0"
+      aria-label="Interactive 3D bookshelf. Drag sideways or use left and right arrow keys to browse. Enter opens a book. Escape returns to the shelf."
+      aria-describedby="shelf-instructions"
+    ></canvas>
+    <aside class="shelf-details" data-shelf-details tabindex="-1" aria-labelledby="shelf-note-title" hidden>
+      <h3 id="shelf-note-title" class="shelf-details-title" data-detail-title>{firstBook?.title}</h3>
+      <p class="shelf-details-author" data-detail-author>{firstBook?.author}</p>
+      <p class="shelf-details-rating" data-detail-rating>{firstBook?.rating ? `My rating: ${firstBook.rating} of 5` : "Unrated on Goodreads"}</p>
+      <p class="shelf-details-date" data-detail-date hidden></p>
+      <p class="shelf-details-label" data-detail-label>{firstBook?.noteLabel}</p>
+      <p class="shelf-details-note" data-detail-note>{firstBook?.quote}</p>
+      <div class="shelf-details-actions">
+        <a class="shelf-details-link" data-detail-link href={firstBook?.url} target="_blank" rel="noopener">View on Goodreads<span aria-hidden="true"> ↗</span></a>
+        <button type="button" class="shelf-details-copy" data-detail-copy data-book-id={firstBook?.id}>Copy link</button>
+      </div>
+      <p class="shelf-details-hint" data-detail-hint>Drag to turn the book. Press R to reset its view.</p>
+    </aside>
+    <div class="shelf-loading" data-shelf-loading role="status"><span data-shelf-loading-text>Loading the bookshelf…</span></div>
+  </div>
+
+  <p id="shelf-instructions" class="shelf-instructions" data-shelf-instructions>Drag sideways to browse · Select a book for details · Esc to return</p>
+
+  <details class="book-list-details shelf-book-picker" data-shelf-picker>
+    <summary>Choose from these {catalog.length} books</summary>
+    <ul class="book-list">
+      {catalog.map((book, index) => (
+        <li>
+          <button type="button" data-book-index={index} aria-current={index === 0 ? "true" : undefined} disabled>
+            {book.shortTitle}<span>{book.author}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </details>
+</div>
+
+<script>
+  const shelfRoot = document.querySelector<HTMLElement>("[data-shelf-root]");
+  if (shelfRoot) {
+    let loaded = false;
+    const load = async () => {
+      if (loaded) return;
+      loaded = true;
+      const { mountShelf } = await import("./shelf/mountShelf");
+      mountShelf(shelfRoot);
+    };
+    if (window.location.hash.startsWith("#book=")) {
+      void load();
+    } else if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            void load();
+          }
+        },
+        { rootMargin: "320px 0px" },
+      );
+      io.observe(shelfRoot);
+    } else {
+      void load();
+    }
+  }
+</script>
