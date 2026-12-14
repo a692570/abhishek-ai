@@ -43,6 +43,7 @@ CUSTOM_TITLES = {
 }
 
 CUSTOM_DESCRIPTIONS = {
+    "how-to-stop-time": "Why adult years blur together, and 13 side quests to slow time down.",
     "loneliness-optimized": "On loneliness, forced optimism, and what the feed does with other people’s pain.",
     "calculator-vs-employee": "What changes when we start delegating work to AI instead of copying answers out of it.",
     "introducing-solo": "Mixtape was what I read. Solo is what I think.",
@@ -62,6 +63,8 @@ ALLOWED_TAGS = {
     "a", "strong", "b", "em", "i", "br", "hr", "figure", "figcaption", "img",
 }
 VOID_TAGS = {"br", "hr", "img"}
+# Every HTML void element. These never get a closing tag, so they must not change skip depth.
+HTML_VOID_TAGS = VOID_TAGS | {"area", "base", "col", "embed", "input", "link", "meta", "source", "track", "wbr"}
 SKIP_CLASSES = {
     "subscription-widget-wrap-editor",
     "subscription-widget",
@@ -93,11 +96,11 @@ class SubstackCleaner(HTMLParser):
     def handle_starttag(self, tag: str, attrs_list: list[tuple[str, str | None]]) -> None:
         attrs = {k: (v or "") for k, v in attrs_list}
         if self.skip_depth > 0:
-            if tag not in VOID_TAGS:
+            if tag not in HTML_VOID_TAGS:
                 self.skip_depth += 1
             return
         if self._should_skip_attrs(tag, attrs):
-            if tag not in VOID_TAGS:
+            if tag not in HTML_VOID_TAGS:
                 self.skip_depth = 1
             return
         if tag == "h1":
@@ -130,7 +133,7 @@ class SubstackCleaner(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         if self.skip_depth > 0:
-            if tag not in VOID_TAGS:
+            if tag not in HTML_VOID_TAGS:
                 self.skip_depth -= 1
             return
         if tag == "h1":

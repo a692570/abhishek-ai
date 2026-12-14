@@ -2,8 +2,18 @@
   "publication": "Abhi’s Mixtape",
   "publicationUrl": "https://abhismixtape.substack.com",
   "feedUrl": "https://abhismixtape.substack.com/feed",
-  "syncedAt": "2026-12-13T07:33:50Z",
+  "syncedAt": "2026-12-14T02:34:22Z",
   "posts": [
+    {
+      "slug": "how-to-stop-time",
+      "title": "How to stop time",
+      "date": "Dec 13, 2026",
+      "iso": "2026-12-13",
+      "url": "https://abhismixtape.substack.com/p/how-to-stop-time",
+      "series": "Solo",
+      "readingMinutes": 9,
+      "description": "Why adult years blur together, and 13 side quests to slow time down."
+    },
     {
       "slug": "loneliness-optimized",
       "title": "Loneliness, optimized",
@@ -31,7 +41,7 @@
       "iso": "2026-02-08",
       "url": "https://abhismixtape.substack.com/p/introducing-solo",
       "series": "Solo",
-      "readingMinutes": 1,
+      "readingMinutes": 2,
       "description": "Mixtape was what I read. Solo is what I think."
     },
     {
@@ -121,7 +131,7 @@
       "iso": "2024-02-26",
       "url": "https://abhismixtape.substack.com/p/mixtape-1",
       "series": "Mixtape",
-      "readingMinutes": 1,
+      "readingMinutes": 3,
       "description": "Reddit’s IPO, ElevenLabs sound effects, Mistral’s $105M Google Doc, and breaking into Silicon Valley."
     }
   ]

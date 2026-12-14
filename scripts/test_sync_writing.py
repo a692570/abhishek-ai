@@ -41,6 +41,21 @@ class TestSyncWriting(unittest.TestCase):
         self.assertIn("First paragraph of real prose.", bodies["loneliness-optimized"])
         self.assertNotIn("subscription-widget", bodies["loneliness-optimized"])
 
+    def test_unclosed_input_in_subscribe_widget_keeps_the_rest_of_the_essay(self):
+        raw = (
+            '<p>Before.</p>'
+            '<div class="subscription-widget-wrap-editor"><div class="subscription-widget">'
+            '<form><input type="email" name="email"><input type="submit" value="Subscribe">'
+            '<div class="fake-input"></div></form></div></div>'
+            '<p>After the widget.</p><h2>A later heading</h2><p>Last paragraph.</p>'
+        )
+        cleaned, _ = sync_writing.sanitize_article_html(raw)
+        self.assertIn("Before.", cleaned)
+        self.assertIn("After the widget.", cleaned)
+        self.assertIn("A later heading", cleaned)
+        self.assertIn("Last paragraph.", cleaned)
+        self.assertNotIn("Subscribe", cleaned)
+
 
 if __name__ == "__main__":
     unittest.main()
