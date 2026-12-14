@@ -17,7 +17,6 @@ const clientBooks = catalog.map((b) => ({
   shortTitle: b.shortTitle,
   author: b.author,
   quote: b.quote,
-  description: b.description,
   url: b.url,
   coverImage: b.coverImage ?? "",
   spineBg: b.spineBg,
@@ -109,8 +108,8 @@ const clientBooks = catalog.map((b) => ({
         </div>
         <h3 class="book-spotlight-title" data-spot-title>{firstBook.title}</h3>
         <p class="book-spotlight-author" data-spot-author>{firstBook.author}</p>
-        <p class="book-spotlight-label" data-spot-note-label>{firstBook.noteLabel}</p>
-        <p class="book-spotlight-note" data-spot-note>{firstBook.quote || firstBook.description}</p>
+        <p class="book-spotlight-label" data-spot-note-label hidden={!firstBook.quote}>{firstBook.noteLabel}</p>
+        <p class="book-spotlight-note" data-spot-note hidden={!firstBook.quote}>{firstBook.quote}</p>
         <div class="book-spotlight-footer">
           <div class="book-spotlight-links">
             <a class="text-link" data-spot-link href={firstBook.url} target="_blank" rel="noopener">View on Goodreads <span aria-hidden="true">↗</span></a>
@@ -135,7 +134,6 @@ const clientBooks = catalog.map((b) => ({
     shortTitle: string;
     author: string;
     quote: string;
-    description: string;
     url: string;
     coverImage: string;
     spineBg: string;
@@ -243,8 +241,14 @@ const clientBooks = catalog.map((b) => ({
       if (metaEl) metaEl.textContent = `${book.rating} / 5${book.readAtLabel ? ` · Finished ${book.readAtLabel}` : ""}`;
       if (titleEl) titleEl.textContent = book.title;
       if (authorEl) authorEl.textContent = book.author;
-      if (noteLabelEl) noteLabelEl.textContent = book.noteLabel;
-      if (noteEl) noteEl.textContent = book.quote || book.description;
+      if (noteLabelEl) {
+        noteLabelEl.textContent = book.noteLabel;
+        noteLabelEl.hidden = !book.quote;
+      }
+      if (noteEl) {
+        noteEl.textContent = book.quote;
+        noteEl.hidden = !book.quote;
+      }
       if (goodreadsLink) goodreadsLink.href = book.url;
       if (copyBtn) {
         copyBtn.dataset.bookId = book.id;

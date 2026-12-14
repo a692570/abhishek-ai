@@ -16,8 +16,10 @@ The November 4, 2026 export contained 976 library entries, including 317 Read bo
 ## Published data
 src/data/goodreads.json contains titles, authors, ratings, dates, and public reviews. Private notes, other shelves, ownership, and other export columns are discarded. Reading dates and new addition dates retain CSV day precision. Previously recorded addition timestamps are preserved. Missing dates stay null. Existing cover and review URLs are preserved; new books use the procedural cover until a real cover is added. Missing review links stay null.
 
-## Featured books and notes
-The featured shelf keeps five-star books, excludes Death Note and One Piece, and collapses duplicate title-author pairs. Full reading history retains every Read entry. src/data/book-notes.json remains separate. An actual Goodreads review takes precedence over a website note labeled “My take.”
+## Featured books and TL;DRs
+The featured shelf keeps five-star books, excludes Death Note and One Piece, and collapses duplicate title-author pairs. Full reading history retains every Read entry.
+src/data/book-tldr.json maps a Goodreads book id to two to five words in Abhishek's own voice, such as "Fun" or "Dense, but valuable". A book with no entry shows its rating and read date only. Only Abhishek writes these entries. An agent must not invent them.
+An actual Goodreads review takes precedence and is labeled "My Goodreads review". A TL;DR is labeled "In a few words".
 
 ## Retired RSS path
 On November 4, the old RSS endpoint returned HTTP 404 in local requests, GitHub Actions, and signed-in Edge. Abhishek chose refreshes on request. The failing daily schedule and background snapshot job were removed. Push and manual deployments publish the saved snapshot; deployment success does not claim a new Goodreads refresh.

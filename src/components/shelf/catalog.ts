@@ -1,5 +1,5 @@
 import reading from "../../data/goodreads.json";
-import personalNotes from "../../data/book-notes.json";
+import bookTldr from "../../data/book-tldr.json";
 
 export type BookCategory = "Fiction" | "Fantasy" | "Non-fiction" | "Philosophy";
 
@@ -8,7 +8,6 @@ export type CatalogBook = {
   title: string;
   shortTitle: string;
   author: string;
-  description: string;
   quote: string;
   url: string;
   spineBg: string;
@@ -49,7 +48,7 @@ function classifyBook(id: string, author: string): BookCategory {
   return "Fiction";
 }
 
-const notes: Record<string, string> = personalNotes;
+const tldr: Record<string, string> = bookTldr;
 const seenTitles = new Set<string>();
 
 // Keep the newest edition of each featured 5-star title. Full history retains every entry.
@@ -65,15 +64,13 @@ export const catalog: CatalogBook[] = reading.books
   .map((book) => {
     const seed = Number(book.id) || book.title.length * 13;
     const [spineBg, spineAccent, spineInk] = PALETTES[seed % PALETTES.length];
-    const rating = book.rating ? `My Goodreads rating: ${book.rating} of 5.` : "On my Goodreads read shelf.";
-    const note = book.review || notes[book.id] || "";
+    const note = book.review || tldr[book.id] || "";
     const shortTitle = book.title.replace(/\s*\([^)]*#\d[^)]*\)$/, "").replace(/\s*:\s+.*$/, (m) => (book.title.length > 44 ? "" : m));
     return {
       id: book.id,
       title: book.title,
       shortTitle,
       author: book.author,
-      description: rating,
       quote: note,
       url: book.url,
       spineBg,
@@ -85,7 +82,7 @@ export const catalog: CatalogBook[] = reading.books
       readAt: book.readAt,
       reviewUrl: book.reviewUrl,
       coverImage: book.imageUrl ?? undefined,
-      noteLabel: book.review ? "My Goodreads review" : "Note",
+      noteLabel: book.review ? "My Goodreads review" : "In a few words",
       category: classifyBook(book.id, book.author),
     };
   });
