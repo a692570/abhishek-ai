@@ -9,9 +9,8 @@ export const GET: APIRoute = () => {
   const items = [
     { group: "Page", title: "Home", subtitle: "Essays, projects, beliefs, books, career", href: "/" },
     { group: "Page", title: "Writing", subtitle: `All ${writingData.posts.length} essays and notes`, href: "/writing/" },
-    { group: "Page", title: "Reading", subtitle: "Full Goodreads reading history (317 books)", href: "/reading/" },
+    { group: "Page", title: "Books", subtitle: "Full Goodreads reading history (317 books)", href: "/reading/" },
     { group: "Page", title: "Sites I like", subtitle: `${sites.length} curated personal websites`, href: "/sites/" },
-    { group: "Page", title: "Now", subtitle: "What I am working on in San Francisco", href: "/now/" },
     ...writingData.posts.map((p) => ({
       group: "Essay",
       title: p.title,

@@ -3,8 +3,9 @@ import Layout from "../layouts/Layout.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import sites from "../data/sites.json";
+const base = import.meta.env.BASE_URL;
 ---
-<Layout title="Sites I like · Abhishek Sharma" description="A hand-picked directory of personal websites with real point of view, craft, and voice.">
+<Layout tone="#f4b52e" title="Sites I like · Abhishek Sharma" description="A hand-picked directory of personal websites with real point of view, craft, and voice.">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
   <SiteNav active="sites" />
@@ -12,6 +13,7 @@ import sites from "../data/sites.json";
   <header class="subpage-header">
     <h1>Sites I like<span class="name-dot">.</span></h1>
     <p class="intro-note">Personal pages I keep coming back to when thinking about typography, pacing, interactive touches, and writing like a person instead of a brochure.</p>
+    <img class="header-peek" src={`${base}head/peek.webp`} alt="" width="520" height="484" />
   </header>
 
   <main id="main">

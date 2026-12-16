@@ -6,7 +6,6 @@
 - Home: https://abhisheksharma.si/
 - Writing archive: https://abhisheksharma.si/writing/
 - Reading history (317 books): https://abhisheksharma.si/reading/
-- Now: https://abhisheksharma.si/now/
 - Sites I like: https://abhisheksharma.si/sites/
 - RSS feed: https://abhisheksharma.si/rss.xml
 

@@ -24,7 +24,7 @@ export type Props = HeadProps;
 })();
 </script>
 </head>
-<body>
+<body style={`--tone: ${Astro.props.tone ?? "#f4b52e"}`}>
 <slot />
 <CommandPalette />
 <NewsletterPopup />

@@ -1,7 +1,7 @@
 # Design: abhisheksharma.si
 
 A talking head is the homepage. He looks at what you point at, the page changes colour, and the headline becomes a line about it. Click his head and it opens, and a belief comes out.
-Every other page is a quiet cream reading page with the same type and ink.
+Every other page opens with a full-width colour band and a huge title, then settles into quiet cream for reading.
 Copy lives in `src/data/home.ts` and `src/data/beliefs.json`. The head lives in `src/lib/head.ts`, the homepage behaviour in `src/lib/home.ts`.
 Homepage styles are in `home.css`. Other pages use `global.css`. Neither loads on the other.
 

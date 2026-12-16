@@ -1,6 +1,6 @@
 ---
 export interface Props {
-  active?: "writing" | "sites" | "now" | "reading";
+  active?: "writing" | "sites" | "reading";
 }
 const { active } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -12,7 +12,6 @@ const base = import.meta.env.BASE_URL;
     <a href={`${base}#projects`}>Projects</a>
     <a href={`${base}reading/`} aria-current={active === "reading" ? "page" : undefined}>Books</a>
     <a href={`${base}sites/`} aria-current={active === "sites" ? "page" : undefined}>Sites</a>
-    <a href={`${base}now/`} aria-current={active === "now" ? "page" : undefined}>Now</a>
     <button type="button" class="cmd-trigger" data-cmd-open aria-label="Search site (Command K)" title="Search site (Cmd+K)">
       <span aria-hidden="true">⌘K</span>
     </button>

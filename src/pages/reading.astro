@@ -21,14 +21,15 @@ const syncedLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 }).format(new Date(reading.syncedAt));
 ---
-<Layout title="Reading · Abhishek Sharma" description={`All ${reading.books.length} books Abhishek Sharma has logged on Goodreads, plus ${catalog.length} five-star picks.`}>
+<Layout tone="#e3bd92" title="Books · Abhishek Sharma" description={`All ${reading.books.length} books Abhishek Sharma has logged on Goodreads, plus ${catalog.length} five-star picks.`}>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
   <SiteNav active="reading" />
 
   <header class="subpage-header">
-    <h1>Reading<span class="name-dot">.</span></h1>
+    <h1>Books<span class="name-dot">.</span></h1>
     <p class="intro-note">All {reading.books.length} books from my <a href={reading.shelfUrl} target="_blank" rel="noopener">Goodreads Read shelf</a>, latest additions first. The {catalog.length} five-star picks have <a href={`${base}#books`}>their own wall</a> on the homepage.</p>
+    <img class="header-peek" src={`${base}head/peek.webp`} alt="" width="520" height="484" />
   </header>
 
   <main id="main">
