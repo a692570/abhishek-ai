@@ -21,11 +21,13 @@ export const PROJECTS = [
   { name: "Deckmason", label: "Slide decks for coding agents", line: "Teaching coding agents to make presentations.", cta: "See Deckmason on GitHub", href: "https://github.com/a692570/deckmason" },
 ];
 
-export const JOBS = [
-  { when: "2025 to now", where: "Telnyx", what: "Senior technical PMM for voice AI: speech-to-text, text-to-speech, inference, and real-time communications." },
+export const JOBS: Array<{ when: string; where: string; what: string; now?: boolean }> = [
+  { when: "2025 to now", where: "Telnyx", what: "Senior technical PMM for voice AI: speech-to-text, text-to-speech, inference, and real-time communications.", now: true },
   { when: "2025", where: "Vapi", what: "Founding technical PMM at one of the first developer platforms for building voice agents." },
   { when: "2024", where: "RAFA AI", what: "Grew the app from 0 to $180k ARR in 9 months. The Product Hunt launch got 1,600+ upvotes." },
   { when: "2023", where: "Microsoft", what: "Redefined positioning for the Microsoft Account across 13 product teams." },
   { when: "2021 to 2022", where: "Egen", what: "Repositioned Egen for Fortune 500 clients. ABM campaigns brought in $455k." },
   { when: "2020 to 2021", where: "My own agency", what: "Marketing and growth from Dubai for Volkswagen Dubai, Carasti, SandDollar and 10+ startups." },
+  { when: "2020 to 2021", where: "Shortlist Professionals", what: "Performance marketing for an HR tech startup in Mumbai. Campaigns brought in 562 qualified leads in six months." },
+  { when: "2018 to 2019", where: "Mojoreads", what: "Growth marketing for a social ecommerce platform. Grew it from 15,000 users to 24,500." },
 ];

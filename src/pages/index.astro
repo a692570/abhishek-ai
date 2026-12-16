@@ -127,10 +127,9 @@ const oneStar = reading.books.filter((book) => book.rating === 1 && book.review)
     <h2>Career</h2>
     <dl class="jobs">
       {JOBS.map((job) => (
-        <div><dt><span>{job.when}</span><b>{job.where}</b></dt><dd>{job.what}</dd></div>
+        <div><dt><span>{job.when}</span><b>{job.where}</b></dt><dd>{job.what}{job.now && <> <a href={`${base}now/`}>What I’m doing now</a></>}</dd></div>
       ))}
     </dl>
-    <p class="after"><a href={`${base}now/`}>What I’m doing now</a></p>
   </section>
 
   <section class="sec" id="email" data-color="#f4b52e">
