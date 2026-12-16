@@ -31,7 +31,8 @@ Headings say what the section is. No catchphrases and no labels above headings.
 
 - `public/head/atlas.webp` holds nine poses in a 3 by 3 grid, 480px each. `still.webp` is the fallback without JavaScript or WebGL. `peek.webp` is for the popup.
 - The portraits are small, so they are printed as ink dots. That keeps them sharp at any size and lets poses blend. Do not show them as plain photos at this scale.
-- The full opening plays once per visit. Later clicks take about a third of a second.
+- The full opening plays once per visit. Later clicks skip the coin and take a bit over half a second.
+- Close, Escape, his name, or a click on empty space puts the intro back.
 - It draws only while something moves.
 - With reduced motion on, thoughts appear without animation.
 

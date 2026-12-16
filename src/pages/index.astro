@@ -31,7 +31,7 @@ const oneStar = reading.books.filter((book) => book.rating === 1 && book.review)
 <main>
   <section class="stage" id="top">
     <header class="bar">
-      <h1>Abhishek Sharma<span>Technical product marketer at Telnyx</span></h1>
+      <h1><a href="#top" id="home">Abhishek Sharma<span>Technical product marketer at Telnyx</span></a></h1>
       <nav aria-label="Sections">
         <a href="#beliefs">Beliefs</a>
         <a href="#books">Books</a>
@@ -45,7 +45,7 @@ const oneStar = reading.books.filter((book) => book.rating === 1 && book.review)
       <a id="go" href={INTRO.href}>{INTRO.cta}</a>
     </div>
     <div id="idea">
-      <h2><span>Something I believe, <span id="nth"></span></span><button type="button" id="copy">Copy link</button></h2>
+      <h2><span><span class="wide-only">Something </span>I believe, <span id="nth"></span></span><span class="card-tools"><button type="button" id="copy">Copy link</button><button type="button" id="back">Close</button></span></h2>
       <b></b>
       <p></p>
     </div>

@@ -99,7 +99,8 @@ export function initHome() {
   });
 
   /* Thoughts: click the head and one comes out.
-     The first click gets the full show. Later ones are quick. */
+     The first click gets the full show. Later ones are shorter.
+     Close, Escape, his name, or a click on the empty page brings the intro back. */
   const idea = get("#idea");
   const coin = get("#coin");
   const brain = get<SVGElement>("#brain");
@@ -149,17 +150,21 @@ export function initHome() {
     }
     head.look(POSE.center);
     if (seen) {
-      head.lock(300);
-      head.bonk(0.7);
-      head.setLid(0.32);
+      // The same joke, told faster: no coin, the card jumps straight out of the brain.
+      head.lock(750);
+      head.bonk(0.8);
+      head.setLid(small ? 0.9 : 1.15);
       brain.classList.add("on");
-      at(90, () => {
+      at(230, () => {
+        const from = brain.getBoundingClientRect();
+        const to = idea.getBoundingClientRect();
+        const drop = from.top + from.height / 2 - (to.top + to.height / 2);
+        const shift = from.left + from.width / 2 - (to.left + to.width / 2);
         idea.classList.add("on");
-        idea.animate([{ transform: "translateY(5rem) scale(.3)" }, { transform: "scale(1.03)", offset: 0.7 }, { transform: "none" }], { duration: 200, easing: "ease-out" });
-        head.setLid(0);
+        idea.animate([{ transform: `translate(${shift}px,${drop}px) scale(.12)` }, { transform: "scale(1.04)", offset: 0.7 }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.2,.8,.3,1)" });
       });
-      at(240, () => brain.classList.remove("on"));
-      at(300, () => head.look(POSE.up));
+      at(560, () => head.setLid(0));
+      at(700, () => { brain.classList.remove("on"); head.bonk(0.35); head.look(POSE.up); });
       return;
     }
     seen = true;
@@ -199,10 +204,20 @@ export function initHome() {
       copy.textContent = "Link is in the address bar";
     }
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || current !== THOUGHT || document.querySelector("dialog[open]")) return;
+  const goBack = () => {
     head.lock(0);
+    hint.classList.remove("off");
     pick(null);
+  };
+  get("#back").addEventListener("click", () => { goBack(); hint.focus({ preventScroll: true }); });
+  get("#home").addEventListener("click", goBack);
+  stage.addEventListener("click", (event) => {
+    if (current === THOUGHT && !head.isLocked() && !(event.target as Element).closest("a, button, #idea")) goBack();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || current !== THOUGHT) return;
+    if (document.querySelector("dialog[open]") || !document.getElementById("cmd-palette")?.hidden) return;
+    goBack();
   });
 
   /* Books: name the cover under the pointer */
