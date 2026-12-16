@@ -1,13 +1,13 @@
 [
   {
     "id": "01",
-    "statement": "Being wrong fast is a superpower.",
-    "detail": "The cost of a bad take is near zero. The cost of never taking one compounds."
+    "statement": "Annoyance is an underrated product roadmap.",
+    "detail": "Pay attention to the little things you tolerate every day. One of them is probably worth building."
   },
   {
     "id": "02",
-    "statement": "Ship one thing completely over five things partially.",
-    "detail": "Half-done features are debt disguised as progress."
+    "statement": "Theory is only interesting when you have a problem to solve.",
+    "detail": "Start with something you want to do. Learn what you need along the way. Knowledge sticks better when it has somewhere to go."
   },
   {
     "id": "03",
@@ -16,32 +16,32 @@
   },
   {
     "id": "04",
-    "statement": "The best story wins, not the best idea.",
-    "detail": "You can build the right thing and go unnoticed while someone else explains an old thing in a new way and changes how people think."
+    "statement": "A year without firsts is a year you’ll barely remember.",
+    "detail": "Novelty gives memory something to hold on to. Make room for things you’re a complete beginner at."
   },
   {
     "id": "05",
-    "statement": "Brevity is the hardest form of respect.",
-    "detail": "If the explanation is longer than the implementation, the abstraction is wrong."
+    "statement": "Ship one thing completely over five things partially.",
+    "detail": "Half-done features are debt disguised as progress."
   },
   {
     "id": "06",
-    "statement": "The difference between good and great is the last 10% nobody wants to do.",
-    "detail": ""
+    "statement": "The best interface is the one you no longer need to learn.",
+    "detail": "Computers spent decades teaching humans how to speak machine. Machines are finally learning how to speak human."
   },
   {
     "id": "07",
-    "statement": "Reliability is a feature.",
-    "detail": "Every outage is a broken promise, and promises compound in both directions."
+    "statement": "Money is the ability to say no.",
+    "detail": "To a bad job, a bad deal, or a future someone else has planned for you. Financial independence is worth more than looking wealthy."
   },
   {
     "id": "08",
-    "statement": "Hedging is intellectual cowardice disguised as nuance.",
-    "detail": "Pick a side. Being wrong sometimes is the price of being useful."
+    "statement": "A good demonstration is worth a thousand adjectives.",
+    "detail": "If I can see what your product does, you don’t need to tell me how revolutionary it is."
   },
   {
     "id": "09",
-    "statement": "Nothing is free.",
-    "detail": "Every decision, every hire, every feature, every shortcut has a price. The only question is whether you know what it is before you pay."
+    "statement": "The best research is the kind that changes your mind.",
+    "detail": "Finding ten more reasons to believe what you already believe is a poor use of an afternoon."
   }
 ]

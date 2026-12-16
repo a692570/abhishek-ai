@@ -7,7 +7,7 @@ import { catalog } from "../../components/shelf/catalog";
 
 export const GET: APIRoute = () => {
   const items = [
-    { group: "Page", title: "Home", subtitle: "Writing, building, bookshelf, career", href: "/" },
+    { group: "Page", title: "Home", subtitle: "Essays, projects, beliefs, books, career", href: "/" },
     { group: "Page", title: "Writing", subtitle: `All ${writingData.posts.length} essays and notes`, href: "/writing/" },
     { group: "Page", title: "Reading", subtitle: "Full Goodreads reading history (317 books)", href: "/reading/" },
     { group: "Page", title: "Sites I like", subtitle: `${sites.length} curated personal websites`, href: "/sites/" },
@@ -62,7 +62,7 @@ export const GET: APIRoute = () => {
       group: "Belief",
       title: b.statement,
       subtitle: b.detail || "Things I believe",
-      href: "/#beliefs",
+      href: `/#thought-${b.statement.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`,
     })),
   ];
 

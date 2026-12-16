@@ -1,57 +1,65 @@
 ---
 import NewsletterForm from "./NewsletterForm.astro";
+const base = import.meta.env.BASE_URL;
 ---
-<dialog id="nl-popup" class="nl-popup" autofocus tabindex="-1" aria-labelledby="nl-popup-title">
-  <button type="button" class="nl-close" data-nl-close aria-label="Close">×</button>
-  <h2 id="nl-popup-title">Get new essays by email</h2>
-  <p class="nl-copy">Essays on what I’m reading, building, and thinking through, from Abhi’s Mixtape. Free, and one click to unsubscribe.</p>
-  <NewsletterForm id="nl-popup-email" source="site-popup" />
+<dialog id="nl-popup" class="nl-popup" tabindex="-1" autofocus aria-labelledby="nl-popup-title">
+  <img src={`${base}head/peek.webp`} alt="" width="520" height="484" loading="lazy" />
+  <div class="nl-box">
+    <button type="button" class="nl-close" data-nl-close aria-label="Close">×</button>
+    <h2 id="nl-popup-title">Get my essays by email</h2>
+    <p>I write about technology, human behavior, ambition, and the strange business of being alive. Free, and one click to unsubscribe.</p>
+    <NewsletterForm id="nl-popup-email" source="site-popup" />
+  </div>
 </dialog>
 
 <script>
+  // Opens once, after 30 seconds or 60% of the way down the page.
+  // Closing it keeps it quiet for 30 days. Subscribing keeps it quiet for good.
   const KEY = "nl-popup";
-  const DAYS = 30;
+  const QUIET_MS = 30 * 86_400_000;
   const popup = document.getElementById("nl-popup") as HTMLDialogElement | null;
 
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
-  const write = (state: "dismissed" | "subscribed") => {
-    try { localStorage.setItem(KEY, JSON.stringify({ state, at: Date.now() })); } catch {}
-  };
-  const suppressed = () => {
-    const s = read();
-    if (!s) return false;
-    if (s.state === "subscribed") return true;
-    return Date.now() - s.at < DAYS * 86400000;
+  type Saved = { state: "dismissed" | "subscribed"; at: number };
+  const read = (): Saved | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; } };
+  const write = (state: Saved["state"]) => { try { localStorage.setItem(KEY, JSON.stringify({ state, at: Date.now() })); } catch {} };
+  const quiet = () => {
+    const saved = read();
+    return !!saved && (saved.state === "subscribed" || Date.now() - saved.at < QUIET_MS);
   };
 
   if (popup && typeof popup.showModal === "function") {
-    popup.querySelector("[data-nl-close]")?.addEventListener("click", () => popup.close());
-    popup.addEventListener("close", () => { if (!suppressed()) write("dismissed"); });
-    popup.addEventListener("click", (e) => { if (e.target === popup) popup.close(); });
-    document.querySelectorAll("[data-nl-form]").forEach((form) =>
-      form.addEventListener("submit", () => {
-        write("subscribed");
-        if (popup.open) popup.close();
-      }),
-    );
+    let asked = false;
+    let playedAt = -Infinity;
+    // The homepage says when someone is clicking the head, so the timer can wait.
+    window.addEventListener("head:played", () => { playedAt = performance.now(); });
 
-    if (!suppressed()) {
-      let shown = false;
-      const show = () => {
-        if (shown || suppressed()) return;
-        const busy = document.getElementById("cmd-palette");
-        if (busy && !busy.hasAttribute("hidden")) return;
-        shown = true;
-        cleanup();
-        popup.showModal();
-      };
-      const onScroll = () => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        if (max > 0 && window.scrollY / max > 0.6) show();
-      };
-      const timer = window.setTimeout(show, 30000);
-      const cleanup = () => { window.clearTimeout(timer); window.removeEventListener("scroll", onScroll); };
-      window.addEventListener("scroll", onScroll, { passive: true });
-    }
+    const busy = () =>
+      document.activeElement?.matches("input, textarea") ||
+      document.getElementById("cmd-palette")?.classList.contains("is-open");
+    const ask = () => {
+      if (asked || popup.open || quiet() || busy()) return;
+      asked = true;
+      popup.showModal();
+    };
+    const onTimer = () => { if (performance.now() - playedAt < 10_000) window.setTimeout(onTimer, 4_000); else ask(); };
+    window.setTimeout(onTimer, 30_000);
+    window.addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      // Jumping straight to a section or a shared book is not reading, so wait a little.
+      if (performance.now() > 8_000 && max > 0 && window.scrollY / max > 0.6) ask();
+    }, { passive: true });
+
+    document.querySelectorAll("[data-nl-open]").forEach((button) => button.addEventListener("click", () => {
+      asked = true;
+      popup.showModal();
+      if (window.matchMedia("(hover: hover)").matches) document.getElementById("nl-popup-email")?.focus();
+    }));
+    popup.querySelector("[data-nl-close]")?.addEventListener("click", () => popup.close());
+    popup.addEventListener("click", (event) => { if (event.target === popup) popup.close(); });
+    popup.addEventListener("close", () => { if (read()?.state !== "subscribed") write("dismissed"); });
+    document.querySelectorAll("[data-nl-form]").forEach((form) => form.addEventListener("submit", () => {
+      write("subscribed");
+      window.setTimeout(() => { if (popup.open) popup.close(); });
+    }));
   }
 </script>

@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
+import NewsletterBox from "../../components/NewsletterBox.astro";
 import writingData from "../../data/writing.json";
 import writingBodies from "../../data/writing-content.json";
 
@@ -46,8 +47,9 @@ const base = import.meta.env.BASE_URL;
 
     <div class="essay-source">
       <span>Originally published on <a href={post.url} target="_blank" rel="noopener">{writingData.publication} ↗</a></span>
-      <a href={`${writingData.publicationUrl}/subscribe`} target="_blank" rel="noopener">Subscribe on Substack ↗</a>
     </div>
+
+    <NewsletterBox />
 
     <nav class="essay-pager" aria-label="Adjacent posts">
       {newer ? (

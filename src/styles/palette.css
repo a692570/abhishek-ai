@@ -1,0 +1,22 @@
+/* Toast */
+.site-toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 40; padding: .6rem .9rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-raised); color: var(--text); font: .74rem/1.4 var(--font-mono); box-shadow: var(--shadow-soft); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
+.site-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+/* Command Palette (Cmd+K) */
+.cmd-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: min(14vh, 110px) 1rem 1rem; background: rgba(12, 13, 12, 0.56); backdrop-filter: blur(4px); }
+.cmd-backdrop[hidden] { display: none; }
+.cmd-dialog { width: min(100%, 580px); border: 1px solid var(--border); border-radius: 6px; background: var(--surface-raised); color: var(--text); box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.55); overflow: hidden; }
+.cmd-head { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; border-bottom: 1px solid var(--border); }
+.cmd-head input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: .9rem/1.4 var(--font-mono); outline: none; }
+.cmd-head input::placeholder { color: var(--text-secondary); }
+.cmd-esc { font: .64rem/1 var(--font-mono); color: var(--text-secondary); padding: .28rem .42rem; border: 1px solid var(--border); border-radius: 3px; }
+.cmd-results { list-style: none; max-height: 360px; overflow-y: auto; padding: .35rem; }
+.cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem .75rem; border-radius: 4px; cursor: pointer; }
+.cmd-item.is-active { background: var(--surface); }
+.cmd-item-copy { display: flex; flex-direction: column; min-width: 0; gap: .12rem; }
+.cmd-item-title { font-size: .82rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmd-item.is-active .cmd-item-title { color: var(--accent); }
+.cmd-item-sub { font-size: .7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmd-item-tag { font-size: .64rem; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 3px; padding: .16rem .42rem; white-space: nowrap; flex-shrink: 0; }
+.cmd-empty { padding: 1.5rem 1rem; text-align: center; font-size: .78rem; color: var(--text-secondary); }
+.cmd-foot { display: flex; gap: 1.2rem; padding: .55rem 1rem; border-top: 1px solid var(--border); background: var(--surface); font-size: .65rem; color: var(--text-secondary); }

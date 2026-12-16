@@ -27,8 +27,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name
@@ -67,8 +67,8 @@ What it does
      subs sups) are dropped - they never render without explicit CSS opt-in.
   6. Drops hinting (the source has no glyph instructions anyway).
   7. Writes public/fonts/GeistMono-Core.ttf + GeistMono-Ext.ttf, rewrites the
-     marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro, and saves a report to scripts/font-subset-report.json.
+     marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro, and saves a report to scripts/font-subset-report.json.
 
 License note: Geist Mono is OFL 1.1 and its license declares NO Reserved Font Name
 (checked: the only "Reserved Font Name" text in GeistMono-OFL.txt is the license's
@@ -106,8 +106,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name
@@ -136,8 +136,8 @@ from fontTools.varLib import instancer
 ROOT = Path(__file__).resolve().parent.parent
 SRC_FONT = ROOT / "scripts" / "GeistMono-Variable-src.ttf"
 PUBLIC_FONTS = ROOT / "public" / "fonts"
-GLOBAL_CSS = ROOT / "src" / "styles" / "global.css"
-LAYOUT = ROOT / "src" / "layouts" / "Layout.astro"
+GLOBAL_CSS = ROOT / "src" / "styles" / "fonts.css"
+LAYOUT = ROOT / "src" / "components" / "Head.astro"
 REPORT = ROOT / "scripts" / "font-subset-report.json"
 FAMILY = "Geist Mono"
 
@@ -195,8 +195,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name
@@ -237,8 +237,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name
@@ -310,8 +310,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name
@@ -352,8 +352,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name
@@ -410,8 +410,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name
@@ -453,8 +453,8 @@ What it does
   8. Drops 11 unused OpenType features (aalt case dnom frac numr ordn sinf
      ss01-ss11 subs sups - never triggered without CSS opt-in). Keeps
      ccmp locl (GSUB) + mark mkmk (GPOS).
-  9. Rewrites the marked block in src/styles/global.css and the preload line in
-     src/layouts/Layout.astro (preload covers Core only). Saves
+  9. Rewrites the marked block in src/styles/fonts.css and the preload line in
+     src/components/Head.astro (preload covers Core only). Saves
      scripts/font-subset-report.json.
 
 License: Geist Mono is OFL 1.1; its license declares NO Reserved Font Name

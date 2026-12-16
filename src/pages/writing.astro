@@ -13,9 +13,8 @@ const base = import.meta.env.BASE_URL;
 
   <header class="subpage-header">
     <h1>Writing<span class="name-dot">.</span></h1>
-    <p class="intro-note">Essays and curated notes from <a href={writingData.publicationUrl} target="_blank" rel="noopener">{writingData.publication}</a>. Read any post right here in Geist Mono, or subscribe on Substack.</p>
+    <p class="intro-note">Essays and curated notes from <a href={writingData.publicationUrl} target="_blank" rel="noopener">{writingData.publication}</a>. Read any of them right here.</p>
     <div class="subpage-actions">
-      <a class="text-link" href={`${writingData.publicationUrl}/subscribe`} target="_blank" rel="noopener">Subscribe on Substack <span aria-hidden="true">↗</span></a>
       <a class="text-link text-link-muted" href={`${base}rss.xml`}>RSS feed <span aria-hidden="true">↗</span></a>
     </div>
   </header>

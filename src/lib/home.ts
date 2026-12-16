@@ -1,0 +1,238 @@
+import { Head, POSE, isSmall } from "./head";
+
+const REST_COLOR = "#f4b52e";
+const THOUGHT = "thought";
+type Current = number | typeof THOUGHT | null; // index of a link, a thought, or the intro
+
+const get = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const slug = (text: string) => `thought-${text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`;
+
+export function initHome() {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hovers = window.matchMedia("(hover: hover)").matches;
+  const stage = get(".stage");
+  const talk = get(".talk");
+  const say = get("#say");
+  const go = get<HTMLAnchorElement>("#go");
+  const live = get("#live");
+  const hint = get("#hint");
+  const note = get("#note");
+  const head = new Head(get("#head"), get<HTMLCanvasElement>("#cv"));
+
+  const intro = { line: say.dataset.line ?? "", cta: say.dataset.cta ?? "", href: say.dataset.href ?? "" };
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".things a[data-line]")];
+  const sections = [...document.querySelectorAll<HTMLElement>(".sec")];
+  const thoughts = [...document.querySelectorAll("[data-belief]")].map((item) => ({
+    statement: item.querySelector("b")?.textContent ?? "",
+    detail: item.querySelector("span")?.textContent ?? "",
+  }));
+
+  let current: Current = null;
+
+  /* Page colour */
+  const paint = (color: string) => document.documentElement.style.setProperty("--bg", color);
+  const stageColor = () => (typeof current === "number" ? links[current].dataset.color ?? REST_COLOR : REST_COLOR);
+  const colorForScroll = () => {
+    const section = sections.filter((item) => item.getBoundingClientRect().top < window.innerHeight * 0.36).pop();
+    paint(section?.dataset.color ?? stageColor());
+    if (!section) note.classList.remove("on");
+  };
+  window.addEventListener("scroll", colorForScroll, { passive: true });
+  window.addEventListener("resize", colorForScroll);
+
+  /* The headline: he says a line, one word at a time */
+  let words: number[] = [];
+  const speak = (line: string, cta: string, href: string) => {
+    words.forEach(clearTimeout);
+    words = [];
+    say.classList.toggle("long", line.length > 100);
+    live.textContent = line;
+    let delay = 0;
+    say.replaceChildren(...line.split(" ").flatMap((word) => {
+      const span = document.createElement("span");
+      span.textContent = word;
+      if (still) span.className = "on";
+      else {
+        words.push(window.setTimeout(() => { span.className = "on"; head.nod(); }, delay));
+        delay += 45 + word.length * 9 + (/[.,]$/.test(word) ? 110 : 0);
+      }
+      return [span, " "];
+    }));
+    go.textContent = cta;
+    go.href = href;
+  };
+
+  const mark = () => links.forEach((link, index) => link.classList.toggle("on", index === current));
+  const pick = (index: number | null) => {
+    if (current === index || head.isLocked()) return;
+    clearThought();
+    current = index;
+    mark();
+    paint(stageColor());
+    if (index === null) speak(intro.line, intro.cta, intro.href);
+    else speak(links[index].dataset.line ?? "", links[index].dataset.cta ?? "", links[index].href);
+  };
+
+  // A short dwell stops the page flashing as the pointer crosses the list.
+  let dwell = 0;
+  let back = 0;
+  links.forEach((link, index) => {
+    link.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(dwell);
+      dwell = window.setTimeout(() => pick(index), typeof current === "number" ? 110 : 40);
+    });
+    link.addEventListener("focus", () => { if (link.matches(":focus-visible")) { pick(index); head.lookAt(link); } });
+    link.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse") { head.lookAt(link); paint(link.dataset.color ?? REST_COLOR); }
+    });
+  });
+  document.querySelectorAll(".group, .talk").forEach((area) => {
+    area.addEventListener("pointerenter", () => clearTimeout(back));
+    area.addEventListener("pointerleave", () => {
+      clearTimeout(dwell);
+      clearTimeout(back);
+      back = window.setTimeout(() => {
+        if (typeof current === "number" && !document.activeElement?.closest(".things")) pick(null);
+      }, 1600);
+    });
+  });
+
+  /* Thoughts: click the head and one comes out.
+     The first click gets the full show. Later ones are quick. */
+  const idea = get("#idea");
+  const coin = get("#coin");
+  const brain = get<SVGElement>("#brain");
+  const copy = get("#copy");
+  const statement = idea.querySelector("b")!;
+  const detail = idea.querySelector("p")!;
+  let scene: number[] = [];
+  let thought = -1;
+  let seen = false;
+  const at = (ms: number, run: () => void) => scene.push(window.setTimeout(run, ms));
+
+  function clearThought() {
+    scene.forEach(clearTimeout);
+    scene = [];
+    idea.classList.remove("on");
+    stage.classList.remove("thinking");
+    brain.classList.remove("on");
+    coin.style.visibility = "hidden";
+    coin.getAnimations().forEach((animation) => animation.cancel());
+    head.setLid(0);
+  }
+
+  function think(index = (thought + 1) % thoughts.length) {
+    clearThought();
+    words.forEach(clearTimeout);
+    thought = index;
+    current = THOUGHT;
+    mark();
+    paint(REST_COLOR);
+    window.dispatchEvent(new Event("head:played"));
+
+    const small = isSmall();
+    const count = `${index + 1} of ${thoughts.length}`;
+    (small ? talk : stage).append(idea);
+    get("#nth").textContent = count;
+    statement.textContent = thoughts[index].statement;
+    detail.textContent = thoughts[index].detail;
+    detail.hidden = !thoughts[index].detail;
+    copy.textContent = "Copy link";
+    live.textContent = `Something I believe, ${count}. ${thoughts[index].statement} ${thoughts[index].detail}`;
+    stage.classList.add("thinking");
+
+    if (still || !head.ready) {
+      idea.classList.add("on");
+      hint.textContent = "Another thought?";
+      return;
+    }
+    head.look(POSE.center);
+    if (seen) {
+      head.lock(300);
+      head.bonk(0.7);
+      head.setLid(0.32);
+      brain.classList.add("on");
+      at(90, () => {
+        idea.classList.add("on");
+        idea.animate([{ transform: "translateY(5rem) scale(.3)" }, { transform: "scale(1.03)", offset: 0.7 }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+        head.setLid(0);
+      });
+      at(240, () => brain.classList.remove("on"));
+      at(300, () => head.look(POSE.up));
+      return;
+    }
+    seen = true;
+    head.lock(1800);
+    head.bonk(1);
+    hint.classList.add("off");
+    at(90, () => { head.setLid(small ? 1 : 1.35); brain.classList.add("on"); });
+    at(210, () => {
+      const from = coin.getBoundingClientRect();
+      const to = idea.getBoundingClientRect();
+      const rise = to.top + to.height / 2 - (from.top + from.height / 2);
+      const shift = from.left + from.width / 2 - (to.left + to.width / 2);
+      coin.style.visibility = "visible";
+      coin.animate([{ transform: "translateY(60%) rotateY(0)" }, { transform: `translateY(${rise}px) rotateY(1080deg)` }], { duration: 520, easing: "cubic-bezier(.15,.75,.35,1)", fill: "forwards" });
+      at(500, () => {
+        coin.style.visibility = "hidden";
+        idea.classList.add("on");
+        idea.animate([{ transform: `translateX(${shift}px) scale(.07,.2)` }, { transform: "scale(1.05)", offset: 0.6 }, { transform: "scale(.985)", offset: 0.8 }, { transform: "none" }], { duration: 360, easing: "ease-out" });
+      });
+    });
+    at(1300, () => head.setLid(0));
+    at(1450, () => { brain.classList.remove("on"); head.bonk(0.45); head.look(POSE.up); });
+    at(1750, () => { hint.textContent = "Another thought?"; hint.classList.remove("off"); });
+  }
+
+  hint.textContent = `${hovers ? "Click" : "Tap"} my head for a thought`;
+  hint.hidden = false;
+  hint.addEventListener("click", () => think());
+  get("#poke").addEventListener("click", () => { if (head.dock > 0.5) window.scrollTo({ top: 0 }); else think(); });
+  copy.addEventListener("click", async () => {
+    const hash = slug(thoughts[thought].statement);
+    try {
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${hash}`);
+      copy.textContent = "Copied";
+    } catch {
+      location.hash = hash;
+      copy.textContent = "Link is in the address bar";
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || current !== THOUGHT || document.querySelector("dialog[open]")) return;
+    head.lock(0);
+    pick(null);
+  });
+
+  /* Books: name the cover under the pointer */
+  const covers = [...document.querySelectorAll<HTMLAnchorElement>("[data-book]")];
+  const showNote = (cover: HTMLAnchorElement) => { note.textContent = cover.dataset.note ?? ""; note.classList.add("on"); };
+  covers.forEach((cover) => {
+    cover.addEventListener("pointerenter", () => showNote(cover));
+    cover.addEventListener("pointerleave", () => note.classList.remove("on"));
+    cover.addEventListener("focus", () => { showNote(cover); head.lookAt(cover); });
+    cover.addEventListener("blur", () => note.classList.remove("on"));
+  });
+  const visit = (cover?: HTMLAnchorElement) => {
+    if (!cover) return;
+    cover.scrollIntoView({ block: "center", behavior: "instant" });
+    cover.focus({ preventScroll: true });
+  };
+  window.addEventListener("shelf:random", () => visit(covers[Math.floor(Math.random() * covers.length)]));
+
+  /* Links that open on one thought or one book */
+  const openHash = () => {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (hash.startsWith("book=")) return visit(covers.find((cover) => cover.dataset.book === hash.slice(5)));
+    const index = thoughts.findIndex((item) => slug(item.statement) === hash);
+    if (index >= 0) { window.scrollTo({ top: 0, behavior: "instant" }); think(index); }
+  };
+  window.addEventListener("hashchange", openHash);
+
+  colorForScroll();
+  head.load().catch(() => {}).finally(() => {
+    openHash();
+    if (current === null) speak(intro.line, intro.cta, intro.href);
+  });
+}

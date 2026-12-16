@@ -1,4 +1,5 @@
 ---
+import "../styles/palette.css";
 const base = import.meta.env.BASE_URL;
 ---
 <div id="cmd-palette" class="cmd-backdrop" data-cmd-src={`${base}data/search-index.json`} data-books-src={`${base}data/reading-history.json`} hidden>
@@ -52,8 +53,11 @@ const base = import.meta.env.BASE_URL;
     const actions: SearchItem[] = [
       { group: "Action", title: "Switch light / dark theme", subtitle: "Toggle color theme", action: "toggle-theme", keywords: "light dark mode theme" },
       { group: "Action", title: "Copy email address", subtitle: "purdue.abhishek@gmail.com", action: "copy-email", keywords: "contact mail gmail" },
-      { group: "Action", title: "Pick a random 5-star book", subtitle: "Jump to a surprise pick on the shelf", action: "random-book", keywords: "surprise recommend book" },
+      { group: "Action", title: "Pick a random 5-star book", subtitle: "Jump to a surprise pick on the book wall", action: "random-book", keywords: "surprise recommend book" },
     ];
+
+    // The homepage has one look, so switching themes there would do nothing.
+    const siteActions = actions.filter((item) => item.action !== "toggle-theme" || document.querySelector("[data-set-theme]"));
 
     async function loadData() {
       if (loaded) return;
@@ -88,10 +92,10 @@ const base = import.meta.env.BASE_URL;
 
     function getMatches(query: string): SearchItem[] {
       const q = norm(query.trim());
-      const pool = [...actions, ...baseItems];
+      const pool = [...siteActions, ...baseItems];
       if (!q) {
         return [
-          ...actions,
+          ...siteActions,
           ...baseItems.filter((i) => i.group === "Essay").slice(0, 3),
           ...baseItems.filter((i) => i.group === "Project").slice(0, 3),
           ...baseItems.filter((i) => i.group === "Page"),
@@ -129,7 +133,7 @@ const base = import.meta.env.BASE_URL;
         if (window.location.pathname === "/" || window.location.pathname === "/index.html") {
           window.dispatchEvent(new CustomEvent("shelf:random"));
         } else {
-          window.location.href = "/#bookshelf";
+          window.location.href = "/#books";
         }
         return;
       }
