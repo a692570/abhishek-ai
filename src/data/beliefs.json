@@ -43,5 +43,10 @@
     "id": "09",
     "statement": "The best research is the kind that changes your mind.",
     "detail": "Finding ten more reasons to believe what you already believe is a poor use of an afternoon."
+  },
+  {
+    "id": "10",
+    "statement": "Momentum compounds in both directions.",
+    "detail": "The hundredth trip to the gym takes less willpower than the first. Bad habits work the same way. Be deliberate about what becomes your default."
   }
 ]
