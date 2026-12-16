@@ -2,8 +2,8 @@
   "featured": {
     "name": "Bolo",
     "meta": "Voice dictation · macOS · v1.9.9",
-    "tagline": "Hold a key to dictate into any app.",
-    "description": "Release it to paste your words and get back to work. Powered by Telnyx AI.",
+    "tagline": "I wanted my own voice dictation app. So I built one.",
+    "description": "When my Wispr Flow subscription ran out, I wondered why I couldn’t build a dictation app using the voice AI infrastructure I worked with. Bolo lets you hold a key, speak into any Mac app, and release to paste. Powered by Telnyx AI.",
     "liveUrl": "https://a692570.github.io/bolo/",
     "repoUrl": "https://github.com/a692570/bolo",
     "cta": "Meet Bolo"

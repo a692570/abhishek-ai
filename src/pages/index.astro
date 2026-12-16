@@ -34,7 +34,7 @@ function sparklinePath(points: number[], width: number, height: number): string 
     .join(" ");
 }
 ---
-<Layout title="Abhishek Sharma" description="I work on voice AI at Telnyx, build software I want to use, and write about what I am reading and thinking.">
+<Layout title="Abhishek Sharma | AI Infrastructure, Writing & Projects" description="Technical product marketer at Telnyx, previously at Vapi and Microsoft. I build software I want to use and write about what I am reading and thinking.">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
   <SiteNav active="home" />
@@ -42,10 +42,10 @@ function sparklinePath(points: number[], width: number, height: number): string 
   <header class="intro">
     <div class="intro-copy">
       <h1>Abhishek Sharma<span class="name-dot">.</span></h1>
-      <p class="intro-lead">I work on voice AI and the infrastructure behind it at <a href="https://telnyx.com" target="_blank" rel="noopener">Telnyx</a>.</p>
-      <p class="intro-note">Outside work, I build software I want to use and write about what I’m reading, making, and thinking through.</p>
+      <p class="intro-lead">I bring voice AI and the infrastructure behind it to market at <a href="https://telnyx.com" target="_blank" rel="noopener">Telnyx</a>.</p>
+      <p class="intro-note">Outside work, I build software I wish existed and write about things I can’t stop thinking about.</p>
       <div class="intro-meta-row">
-        <a class="quiet-link" href="#career">Previously at Microsoft, Vapi, and a few startups <span aria-hidden="true">↓</span></a>
+        <a class="quiet-link" href="#career">Previously at Vapi, Microsoft, and a few startups <span aria-hidden="true">↓</span></a>
         <a class="status-pulse" href={`${base}now/`}>
           <span class="status-dot" aria-hidden="true"></span>
           <span>San Francisco{latestBookShort ? ` · Last read: ${latestBookShort}` : ""}{latestEssayDate ? ` · Essay: ${latestEssayDate}` : ""}</span>
@@ -94,23 +94,6 @@ function sparklinePath(points: number[], width: number, height: number): string 
 
     <NewsletterSection />
 
-    <section id="beliefs" aria-labelledby="beliefs-title">
-      <div class="section-heading">
-        <h2 id="beliefs-title">Things I believe</h2>
-      </div>
-      <ol class="belief-list">
-        {beliefs.map((item) => (
-          <li class="belief-item">
-            <span class="belief-num" aria-hidden="true">{item.id}</span>
-            <div class="belief-copy">
-              <p class="belief-statement">{item.statement}</p>
-              {item.detail && <p class="belief-detail">{item.detail}</p>}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-
     <section id="projects" aria-labelledby="projects-title">
       <div class="section-heading">
         <h2 id="projects-title">Projects</h2>
@@ -130,10 +113,10 @@ function sparklinePath(points: number[], width: number, height: number): string 
           <div class="bolo-demo" data-bolo-demo>
             <button type="button" class="bolo-key" data-bolo-trigger aria-describedby="bolo-demo-output">
               <span class="bolo-keycap">opt</span>
-              <span data-bolo-trigger-label>Hold to try</span>
+              <span data-bolo-trigger-label>Hold to preview</span>
               <span class="bolo-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             </button>
-            <span id="bolo-demo-output" class="bolo-output" data-bolo-output aria-live="polite">Hold Right Option or press the key.</span>
+            <span id="bolo-demo-output" class="bolo-output" data-bolo-output aria-live="polite">Simulated dictation: hold Right Option or press the key.</span>
           </div>
         </div>
         <a class="bolo-icon-wrap" href={projectsData.featured.liveUrl} target="_blank" rel="noopener" aria-label="Open Bolo">
@@ -194,6 +177,62 @@ function sparklinePath(points: number[], width: number, height: number): string 
       </details>
     </section>
 
+    <section id="work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <h2 id="work-title">Selected work</h2>
+        <a class="text-link" href="#career">Career history <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="project-list">
+        <div class="project-row">
+          <div class="project-row-main">
+            <div class="project-row-copy">
+              <span class="project-meta">Telnyx · Product launch · Dec 2026</span>
+              <h3><a class="project-primary-link" href="https://telnyx.com/release-notes/community-stt-engines" target="_blank" rel="noopener">Community STT Engines</a></h3>
+              <p>Bringing custom speech recognition engines to live voice applications. The product gives developers a path from a specialist STT model to a production phone call, without building the surrounding audio pipeline themselves.</p>
+            </div>
+            <div class="project-row-links">
+              <a class="project-chip" href="https://telnyx.com/release-notes/community-stt-engines" target="_blank" rel="noopener">Launch <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="project-row">
+          <div class="project-row-main">
+            <div class="project-row-copy">
+              <span class="project-meta">RAFA AI · Launch and growth · 2024</span>
+              <h3>From zero to $180k ARR in nine months</h3>
+              <p>Led the Product Hunt launch, which received 1,600+ upvotes. Spoke with ten users every week to inform the product roadmap.</p>
+            </div>
+          </div>
+        </div>
+        <div class="project-row">
+          <div class="project-row-main">
+            <div class="project-row-copy">
+              <span class="project-meta">Microsoft · Positioning · 2023</span>
+              <h3>Microsoft Account positioning</h3>
+              <p>Reworked the account value proposition across 13 product teams. Customer and competitive research informed roadmap changes and landing-page copy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="beliefs" aria-labelledby="beliefs-title">
+      <div class="section-heading">
+        <h2 id="beliefs-title">Things I believe</h2>
+      </div>
+      <ol class="belief-list">
+        {beliefs.map((item) => (
+          <li class="belief-item">
+            <span class="belief-num" aria-hidden="true">{item.id}</span>
+            <div class="belief-copy">
+              <p class="belief-statement">{item.statement}</p>
+              {item.detail && <p class="belief-detail">{item.detail}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
     <section id="bookshelf" aria-labelledby="bookshelf-title">
       <div class="section-heading">
         <h2 id="bookshelf-title">Books</h2>
@@ -202,7 +241,7 @@ function sparklinePath(points: number[], width: number, height: number): string 
           <a class="text-link text-link-muted" href={reading.profileUrl} target="_blank" rel="noopener">Goodreads <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <p class="section-intro">Books I’ve rated five out of five on Goodreads. Pull any spine off the shelf, or browse the full history below.</p>
+      <p class="section-intro">My five-star reads on Goodreads, plus a record of everything else. Pull any spine off the shelf, or browse the full history below.</p>
       <div class="bookshelf-frame">
         <BookShelf />
       </div>
@@ -231,6 +270,21 @@ function sparklinePath(points: number[], width: number, height: number): string 
   import { initFace } from "../components/CursorFace";
   initFace();
 
+  // Make deep links to the collapsed career history usable.
+  const openCareerFromHash = () => {
+    if (window.location.hash !== "#career") return;
+    const career = document.getElementById("career");
+    if (career instanceof HTMLDetailsElement) career.open = true;
+  };
+  openCareerFromHash();
+  window.addEventListener("hashchange", openCareerFromHash);
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#career"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      const career = document.getElementById("career");
+      if (career instanceof HTMLDetailsElement) career.open = true;
+    });
+  });
+
   // Interactive Bolo "Hold Right Option" dictation micro-preview
   const demo = document.querySelector<HTMLElement>("[data-bolo-demo]");
   const trigger = demo?.querySelector<HTMLButtonElement>("[data-bolo-trigger]");
@@ -253,7 +307,7 @@ function sparklinePath(points: number[], width: number, height: number): string 
       if (active) return;
       active = true;
       demo.classList.add("is-recording");
-      triggerLabel.textContent = "Listening…";
+      triggerLabel.textContent = "Previewing…";
       const phrase = samples[sampleIndex % samples.length];
       sampleIndex += 1;
       if (reduced) {
@@ -277,9 +331,9 @@ function sparklinePath(points: number[], width: number, height: number): string 
       active = false;
       window.clearInterval(typeTimer);
       demo.classList.remove("is-recording");
-      triggerLabel.textContent = "Hold to try";
+      triggerLabel.textContent = "Hold to preview";
       const phrase = samples[(sampleIndex - 1 + samples.length) % samples.length];
-      output.textContent = `${phrase} [pasted]`;
+      output.textContent = `${phrase} [preview]`;
     };
 
     trigger.addEventListener("pointerdown", (e) => {
