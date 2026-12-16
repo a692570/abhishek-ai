@@ -1,0 +1,12 @@
+---
+interface Props { id: string; source: string; }
+const { id, source } = Astro.props;
+---
+<form class="nl-form" action="https://abhismixtape.substack.com/api/v1/free?nojs=true" method="post" target="_blank" data-nl-form>
+  <input type="hidden" name="source" value={source} />
+  <label class="nl-label" for={id}>Email address</label>
+  <div class="nl-row">
+    <input class="nl-input" id={id} type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+    <button class="nl-button" type="submit">Subscribe</button>
+  </div>
+</form>

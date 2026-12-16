@@ -1,0 +1,57 @@
+---
+import NewsletterForm from "./NewsletterForm.astro";
+---
+<dialog id="nl-popup" class="nl-popup" autofocus tabindex="-1" aria-labelledby="nl-popup-title">
+  <button type="button" class="nl-close" data-nl-close aria-label="Close">×</button>
+  <h2 id="nl-popup-title">Get new essays by email</h2>
+  <p class="nl-copy">Essays on what I’m reading, building, and thinking through, from Abhi’s Mixtape. Free, and one click to unsubscribe.</p>
+  <NewsletterForm id="nl-popup-email" source="site-popup" />
+</dialog>
+
+<script>
+  const KEY = "nl-popup";
+  const DAYS = 30;
+  const popup = document.getElementById("nl-popup") as HTMLDialogElement | null;
+
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
+  const write = (state: "dismissed" | "subscribed") => {
+    try { localStorage.setItem(KEY, JSON.stringify({ state, at: Date.now() })); } catch {}
+  };
+  const suppressed = () => {
+    const s = read();
+    if (!s) return false;
+    if (s.state === "subscribed") return true;
+    return Date.now() - s.at < DAYS * 86400000;
+  };
+
+  if (popup && typeof popup.showModal === "function") {
+    popup.querySelector("[data-nl-close]")?.addEventListener("click", () => popup.close());
+    popup.addEventListener("close", () => { if (!suppressed()) write("dismissed"); });
+    popup.addEventListener("click", (e) => { if (e.target === popup) popup.close(); });
+    document.querySelectorAll("[data-nl-form]").forEach((form) =>
+      form.addEventListener("submit", () => {
+        write("subscribed");
+        if (popup.open) popup.close();
+      }),
+    );
+
+    if (!suppressed()) {
+      let shown = false;
+      const show = () => {
+        if (shown || suppressed()) return;
+        const busy = document.getElementById("cmd-palette");
+        if (busy && !busy.hasAttribute("hidden")) return;
+        shown = true;
+        cleanup();
+        popup.showModal();
+      };
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (max > 0 && window.scrollY / max > 0.6) show();
+      };
+      const timer = window.setTimeout(show, 30000);
+      const cleanup = () => { window.clearTimeout(timer); window.removeEventListener("scroll", onScroll); };
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+  }
+</script>

@@ -4,6 +4,7 @@ import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import BookShelf from "../components/BookShelf.astro";
 import ReadingHistory from "../components/ReadingHistory.astro";
+import NewsletterSection from "../components/NewsletterSection.astro";
 import reading from "../data/goodreads.json";
 import writingData from "../data/writing.json";
 import projectsData from "../data/projects.json";
@@ -90,6 +91,8 @@ function sparklinePath(points: number[], width: number, height: number): string 
         </div>
       </details>
     </section>
+
+    <NewsletterSection />
 
     <section id="beliefs" aria-labelledby="beliefs-title">
       <div class="section-heading">
