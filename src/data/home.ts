@@ -27,9 +27,8 @@ export const JOBS = [
   { when: "2025", where: "Jobright.ai", what: "Contract PMM for a new AI matching product for recruiters. Beat the first-quarter beta goals by 80%." },
   { when: "2024", where: "RAFA AI", what: "Grew the app from 0 to $180k ARR in 9 months. The Product Hunt launch got 1,600+ upvotes." },
   { when: "2023", where: "Microsoft", what: "Redefined positioning for the Microsoft Account across 13 product teams." },
-  { when: "2022", where: "Ravkoo Health", what: "Product marketing for a health tech startup. Lead conversion went up 25% and acquisition cost dropped 30%." },
-  { when: "2021 to 2022", where: "Egen", what: "Repositioned Egen for Fortune 500 clients. ABM campaigns brought in $455k." },
+  { when: "2021 to 2022", where: "Egen", what: "Repositioned Egen for Fortune 500 clients. ABM campaigns brought in $455k in revenue." },
   { when: "2020 to 2021", where: "My own agency", what: "Marketing and growth from Dubai for Volkswagen Dubai and 10+ startups. SandDollar made $138k in 3 months. Carasti got 31,900 app installs in 60 days." },
   { when: "2020 to 2021", where: "Shortlist Professionals", what: "Performance marketing for an HR tech startup in Mumbai. Campaigns brought in 562 qualified leads in six months." },
-  { when: "2018 to 2019", where: "Mojoreads", what: "Growth marketing for a social ecommerce platform. Grew it from 15,000 users to 24,500." },
+  { when: "2018 to 2019", where: "Mojoreads", what: "My first job after engineering school. Growth marketing for a social ecommerce platform, which went from 15,000 users to 24,500." },
 ];
