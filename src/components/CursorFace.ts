@@ -1,8 +1,14 @@
 const ATLAS = `${import.meta.env.BASE_URL}profile/abhishek-directions.webp`;
+// The cutouts end about 83% down each cell, leaving an empty band that read as
+// a bad crop. The atlas is zoomed 1.2x and shifted so that edge sits just below
+// the circle. Per cell: x = (1.2 * col + 0.1) / 2.6, y = (1.2 * row - 0.064) / 2.6.
+const X = [3.846, 50, 96.154];
+const Y = [-2.462, 43.692, 89.846];
 const CELLS = [
-  [100, 50], [100, 100], [50, 100], [0, 100],
-  [0, 50], [0, 0], [50, 0], [100, 0],
+  [X[2], Y[1]], [X[2], Y[2]], [X[1], Y[2]], [X[0], Y[2]],
+  [X[0], Y[1]], [X[0], Y[0]], [X[1], Y[0]], [X[2], Y[0]],
 ];
+const CENTER = [X[1], Y[1]];
 const WEDGE = Math.PI / 4;
 
 export function initFace() {
@@ -18,7 +24,7 @@ export function initFace() {
 
   function show(sector: number | null) {
     current = sector;
-    const [x, y] = sector === null ? [50, 50] : CELLS[sector];
+    const [x, y] = sector === null ? CENTER : CELLS[sector];
     portrait!.style.backgroundPosition = `${x}% ${y}%`;
   }
 
