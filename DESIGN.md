@@ -46,6 +46,7 @@ Headings say what the section is. No catchphrases and no labels above headings.
 ## Newsletter
 
 A Subscribe button on every page, one full section on the homepage, a box after every essay, and a popup.
+The headline says what people get. The line under it is the newest essay's description, so it updates with each post. The wording lives in `src/data/newsletter.ts`.
 The popup opens once, after 30 seconds or 60% of the way down after at least 8 seconds. Closing it keeps it away for 30 days.
 
 ## Avoid

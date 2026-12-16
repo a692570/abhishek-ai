@@ -8,8 +8,9 @@
 .nl-input:focus-visible, .nl-button:focus-visible, .nl-close:focus-visible { outline: 3px solid #17120e; outline-offset: 3px; border-radius: 0; }
 
 .nl-box { position: relative; padding: 2rem clamp(1.2rem, 4vw, 2.2rem) 2.1rem; background: #f3a9c1; color: #17120e; }
-.nl-box h2 { font: 800 clamp(1.7rem, 5.4vw, 2.4rem)/1 "Geist Mono", ui-monospace, monospace; letter-spacing: -.065em; max-width: none; }
+.nl-box h2 { font: 800 clamp(1.7rem, 5.4vw, 2.4rem)/1 "Geist Mono", ui-monospace, monospace; letter-spacing: -.065em; max-width: none; text-wrap: balance; }
 .nl-box p { margin-top: .9rem; max-width: 52ch; font-size: 1.02rem; font-weight: 600; line-height: 1.4; letter-spacing: -.04em; }
+.nl-box .nl-terms { margin-top: .7rem; font-size: .9rem; font-weight: 500; }
 .nl-box .nl-form { margin-top: 1.3rem; }
 
 .nl-popup { position: fixed; inset: 0; margin: auto; width: min(35rem, calc(100vw - 2rem)); max-width: none; height: fit-content; max-height: none; padding: 0; border: 0; background: none; overflow: visible; }

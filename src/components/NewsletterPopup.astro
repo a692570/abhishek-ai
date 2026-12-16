@@ -1,14 +1,16 @@
 ---
 import NewsletterForm from "./NewsletterForm.astro";
+import { NEWSLETTER_TITLE, NEWSLETTER_TERMS, newsletterHook } from "../data/newsletter";
 const base = import.meta.env.BASE_URL;
 ---
 <dialog id="nl-popup" class="nl-popup" tabindex="-1" autofocus aria-labelledby="nl-popup-title">
   <img src={`${base}head/peek.webp`} alt="" width="520" height="484" loading="lazy" />
   <div class="nl-box">
     <button type="button" class="nl-close" data-nl-close aria-label="Close">×</button>
-    <h2 id="nl-popup-title">Get my essays by email</h2>
-    <p>I write about technology, human behavior, ambition, and the strange business of being alive. Free, and one click to unsubscribe.</p>
+    <h2 id="nl-popup-title">{NEWSLETTER_TITLE}</h2>
+    <p>{newsletterHook(Astro.url.pathname)}</p>
     <NewsletterForm id="nl-popup-email" source="site-popup" />
+    <p class="nl-terms">{NEWSLETTER_TERMS}</p>
   </div>
 </dialog>
 

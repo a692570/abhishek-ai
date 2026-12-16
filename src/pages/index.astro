@@ -7,6 +7,7 @@ import NewsletterForm from "../components/NewsletterForm.astro";
 import NewsletterPopup from "../components/NewsletterPopup.astro";
 import { catalog } from "../components/shelf/catalog";
 import { INTRO, ESSAY_LINES, PROJECTS, JOBS } from "../data/home";
+import { NEWSLETTER_TITLE, NEWSLETTER_TERMS, newsletterHook } from "../data/newsletter";
 import reading from "../data/goodreads.json";
 import writingData from "../data/writing.json";
 import beliefs from "../data/beliefs.json";
@@ -79,10 +80,10 @@ const oneStar = reading.books.filter((book) => book.rating === 1 && book.review)
   </section>
 
   <section class="sec" id="newsletter" data-color="#f3a9c1">
-    <h2>Get my essays by email</h2>
-    <p class="lead">I write about technology, human behavior, ambition, and the strange business of being alive. It’s called Abhi’s Mixtape.</p>
+    <h2>{NEWSLETTER_TITLE}</h2>
+    <p class="lead">{newsletterHook(Astro.url.pathname)}</p>
     <NewsletterForm id="nl-home-email" source="site-section" />
-    <p class="fine">Free, and one click to unsubscribe.</p>
+    <p class="fine">It’s called Abhi’s Mixtape. {NEWSLETTER_TERMS}</p>
   </section>
 
   <section class="sec" id="beliefs" data-color="#fbf1e0">

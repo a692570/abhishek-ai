@@ -1,8 +1,9 @@
 ---
 import NewsletterForm from "./NewsletterForm.astro";
+import { NEWSLETTER_TITLE, NEWSLETTER_TERMS } from "../data/newsletter";
 ---
 <aside class="nl-box" aria-labelledby="nl-box-title">
-  <h2 id="nl-box-title">Get my essays by email</h2>
-  <p>I write about technology, human behavior, ambition, and the strange business of being alive. Free, and one click to unsubscribe.</p>
+  <h2 id="nl-box-title">{NEWSLETTER_TITLE}</h2>
   <NewsletterForm id="nl-box-email" source="site-essay" />
+  <p class="nl-terms">{NEWSLETTER_TERMS}</p>
 </aside>
