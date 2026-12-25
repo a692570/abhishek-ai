@@ -29,12 +29,15 @@ Headings say what the section is. No catchphrases and no labels above headings.
 
 ## The head
 
-- `public/head/atlas.webp` holds nine poses in a 3 by 3 grid, 480px each. `still.webp` is the fallback without JavaScript or WebGL. `peek.webp` is for the popup.
+- `public/head/atlas.webp` holds nine poses in a 3 by 3 grid, 480px each. `still.webp` is the fallback. `peek.webp` is for the popup.
 - The portraits are small, so they are printed as ink dots. That keeps them sharp at any size and lets poses blend. Do not show them as plain photos at this scale.
 - The full opening plays once per visit. Later clicks skip the coin and take a bit over half a second.
 - Close, Escape, his name, or a click on empty space puts the intro back.
+- On desktop he shrinks into the corner as you scroll, then reacts to each section: he looks at the email box, opens his head for beliefs, reads along the five-star covers and the jobs, turns away from the one-star books, and looks at the email address. It all follows the scroll position, so scrolling back undoes it. Moving the mouse takes over until the next scroll.
+- On phones he belongs to the first screen and scrolls away with it.
+- If he can't be drawn for any reason, `still.webp` takes his place.
 - It draws only while something moves.
-- With reduced motion on, thoughts appear without animation.
+- With reduced motion on, thoughts appear without animation and he does not react to sections.
 
 ## Content rules
 

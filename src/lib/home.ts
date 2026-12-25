@@ -190,6 +190,54 @@ export function initHome() {
     at(1750, () => { hint.textContent = "Another thought?"; hint.classList.remove("off"); });
   }
 
+  /* Past the first screen he reacts to the section being read.
+     Everything here follows from the scroll position, so scrolling back undoes it.
+     Moving the mouse takes his attention until the next scroll. */
+  const READING_LINE = 0.42;
+  const watched: Record<string, Element[]> = {
+    newsletter: [get("#nl-home-email")],
+    books: [...document.querySelectorAll(".wall li")],
+    career: [...document.querySelectorAll(".jobs div")],
+    email: [get(".mail")],
+  };
+  const ramp = (from: number, to: number, value: number) => Math.min(1, Math.max(0, (value - from) / (to - from)));
+  let reacting = false;
+  let brainTimer = 0;
+  const openMind = (amount: number) => {
+    head.setLid(amount * 0.7); // any wider and the lid leaves the screen
+    clearTimeout(brainTimer);
+    if (amount > 0.2) brain.classList.add("on");
+    else brainTimer = window.setTimeout(() => brain.classList.remove("on"), 140); // once the lid is down
+  };
+  const react = () => {
+    if (still || !head.ready || head.isLocked()) return;
+    const height = window.innerHeight;
+    const section = head.dock > 0.6 ? sections.filter((item) => item.getBoundingClientRect().top < height * 0.6).pop() : undefined;
+    if (!section) {
+      if (reacting) { openMind(0); head.look(POSE.center); }
+      reacting = false;
+      return;
+    }
+    reacting = true;
+
+    // Beliefs: his head opens as they arrive and shuts once you are into the list
+    const top = section.getBoundingClientRect().top / height;
+    openMind(section.id === "beliefs" ? Math.min(ramp(0.5, 0.3, top), ramp(-0.4, -0.25, top)) : 0);
+    if (section.id === "beliefs") return head.look(POSE.center);
+    // One-star books: he can't look
+    if (section.id === "one-star") return head.look(POSE.right);
+
+    // Everywhere else he reads along: down the list, and across each row of covers
+    const items = watched[section.id];
+    const start = items[0].getBoundingClientRect().top;
+    const end = items[items.length - 1].getBoundingClientRect().bottom;
+    head.lookAt(items[Math.min(items.length - 1, Math.floor(ramp(start, end, height * READING_LINE) * items.length))]);
+  };
+  // The tag belongs to the big head, so it goes when he leaves for the corner
+  const tag = () => hint.classList.toggle("away", head.dock > 0.08);
+  window.addEventListener("scroll", () => { tag(); react(); }, { passive: true });
+  window.addEventListener("resize", () => { tag(); react(); });
+
   hint.textContent = `${hovers ? "Click" : "Tap"} my head for a thought`;
   hint.hidden = false;
   hint.addEventListener("click", () => think());
@@ -246,8 +294,10 @@ export function initHome() {
   window.addEventListener("hashchange", openHash);
 
   colorForScroll();
-  head.load().catch(() => {}).finally(() => {
+  tag();
+  head.load().finally(() => {
     openHash();
+    react();
     if (current === null) speak(intro.line, intro.cta, intro.href);
   });
 }

@@ -39,10 +39,14 @@ const BY_ANGLE = [POSE.right, POSE.downRight, POSE.down, POSE.downLeft, POSE.lef
 
 const COMPACT = 760;
 export const isSmall = () => window.innerWidth <= COMPACT;
+const smooth = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
 
 export class Head {
   ready = false;
-  /** 0 on the first screen, 1 once shrunk into the corner. */
+  /** 0 on the first screen, 1 once shrunk into the corner. Always 0 on phones, where he scrolls away with the first screen. */
   dock = 0;
   private pose = POSE.down;
   private weights = new Float32Array(9);
@@ -55,6 +59,7 @@ export class Head {
   private nodded = 0;
   private nodNow = 0;
   private last = 0;
+  private pointer = [-1, -1];
   private size = 0;
   private running = false;
   private still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,7 +67,12 @@ export class Head {
 
   constructor(private root: HTMLElement, private canvas: HTMLCanvasElement) {
     this.weights[this.pose] = 1;
-    window.addEventListener("pointermove", (event) => { if (this.ready) this.aim(event.clientX, event.clientY); }, { passive: true });
+    window.addEventListener("pointermove", (event) => {
+      // Scrolling can report a move from a pointer that stayed put
+      const moved = event.clientX !== this.pointer[0] || event.clientY !== this.pointer[1];
+      this.pointer = [event.clientX, event.clientY];
+      if (this.ready && moved) this.aim(event.clientX, event.clientY);
+    }, { passive: true });
     document.documentElement.addEventListener("pointerleave", () => { if (!this.isLocked()) this.look(POSE.center); });
     window.addEventListener("scroll", () => this.place(), { passive: true });
     window.addEventListener("resize", () => this.place());
@@ -70,22 +80,35 @@ export class Head {
   }
 
   async load(): Promise<void> {
-    const gl = this.canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
-    const image = new Image();
-    image.src = (gl ? this.root.dataset.atlas : this.root.dataset.still) ?? "";
-    if (!gl) {
-      // No WebGL: show a still portrait. Everything else still works.
-      image.className = "still";
-      image.alt = "";
-      this.canvas.before(image);
+    this.canvas.addEventListener("webglcontextlost", () => this.showStill());
+    try {
+      const gl = this.canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+      if (!gl) throw new Error("No WebGL");
+      const image = new Image();
+      image.src = this.root.dataset.atlas ?? "";
+      await image.decode();
+      this.draw = this.compile(gl, image);
+    } catch {
+      this.showStill();
       return;
     }
-    await image.decode();
-    this.draw = this.compile(gl, image);
     this.kick();
     await new Promise((done) => window.setTimeout(done, this.still ? 0 : 550));
     this.ready = true;
     this.look(POSE.center);
+  }
+
+  /** If he can't be drawn, show a still portrait. Everything else still works. */
+  private showStill() {
+    this.draw = null;
+    this.ready = false;
+    if (this.root.querySelector(".still")) return;
+    const image = new Image();
+    image.src = this.root.dataset.still ?? "";
+    image.className = "still";
+    image.alt = "";
+    this.canvas.hidden = true;
+    this.canvas.before(image);
   }
 
   look(pose: number) { if (pose !== this.pose) { this.pose = pose; this.kick(); } }
@@ -95,12 +118,13 @@ export class Head {
   }
   lock(ms: number) { this.locked = performance.now() + ms; }
   isLocked() { return performance.now() < this.locked; }
-  setLid(open: number) { this.lid = open; this.kick(); }
+  setLid(open: number) { if (open !== this.lid) { this.lid = open; this.kick(); } }
   bonk(amount: number) { this.bonked = amount; this.kick(); }
   nod() { this.nodded = 1; this.kick(); }
 
   private aim(x: number, y: number) {
-    if (this.isLocked()) return;
+    // The skull only splits cleanly when he faces forward
+    if (this.isLocked() || this.lid > 0) return;
     const box = this.root.getBoundingClientRect();
     const dx = x - box.left - box.width / 2;
     const dy = y - box.top - box.height * 0.48;
@@ -109,16 +133,16 @@ export class Head {
   }
 
   private place() {
-    this.dock = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.75)));
-    this.root.classList.toggle("docked", this.dock > 0.6);
+    this.dock = isSmall() ? 0 : Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.6)));
+    this.paintTransform(); // now, so anything aiming him in this scroll event sees where he is
     this.kick();
   }
 
   private scale() {
-    const eased = this.dock * this.dock * (3 - 2 * this.dock);
+    // Shrink first, then slide, so he clears the Projects list and the next headline
     const full = this.root.offsetWidth;
-    const scale = 1 + ((isSmall() ? 96 : 170) / full - 1) * eased;
-    return { scale, x: (window.innerWidth / 2 - (full * scale) / 2 - (isSmall() ? 6 : 14)) * eased, shown: full * scale };
+    const scale = 1 + (170 / full - 1) * smooth(0, 0.5, this.dock);
+    return { scale, x: (window.innerWidth / 2 - (full * scale) / 2 - 14) * smooth(0.07, 0.75, this.dock), shown: full * scale };
   }
 
   private kick() {

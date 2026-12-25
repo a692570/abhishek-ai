@@ -35,7 +35,7 @@ body>.nl-open{position:fixed;z-index:5;right:var(--pad);top:calc(var(--pad) - .3
 .things .all a{text-decoration:underline;text-decoration-thickness:.09em;font-weight:600}
 .things a.on{background:var(--ink);color:var(--bg)}
 #hint{position:absolute;z-index:3;left:calc(50% + var(--h)*.31);bottom:calc(var(--h)*.72);background:var(--ink);color:var(--bg);font-weight:600;padding:.4rem .7rem;transform:rotate(-4deg);font-size:.9rem;transition:opacity .2s}
-#hint.off{opacity:0;pointer-events:none}
+#hint.off,#hint.away{opacity:0;pointer-events:none}
 .lead{margin-top:1.4rem;font-size:clamp(1.05rem,1.6vw,1.45rem);font-weight:600;letter-spacing:-.045em;line-height:1.4;max-width:44ch}
 .fine{margin-top:.8rem;font-size:.95rem}
 #newsletter{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:4rem}
@@ -89,12 +89,17 @@ h2{font-weight:800;font-size:clamp(1.75rem,4.9vw,4.6rem);line-height:1;letter-sp
 #email h2{font-size:clamp(2.2rem,7.2vw,7rem)}
 #email{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:4rem}
 @media(min-width:761px){
-  .wall,.beliefs{padding-right:10.5rem}
-  .jobs{padding-right:9rem}
+  .wall,.beliefs,.bad,.jobs{padding-right:10.5rem}
+  #newsletter .nl-form{max-width:calc(100% - 10.5rem)}
+}
+@media(max-width:1000px){
+  .jobs div{grid-template-columns:minmax(0,1fr);gap:.2rem}
 }
 @media(max-width:760px){
-  #head.docked{visibility:hidden}
-  .stage{min-height:600px}
+  /* He belongs to the first screen here, and scrolls away with it */
+  :root{--stage-min:600px}
+  .stage{min-height:var(--stage-min);border-bottom:4px solid var(--ink)}
+  #head{position:absolute;top:calc(max(100svh,var(--stage-min)) - var(--h));bottom:auto}
   .bar nav a{display:none}
   .beliefs{columns:1}
   #say,#say.long{font-size:clamp(1.6rem,8.1vw,2.3rem)}
@@ -117,10 +122,9 @@ h2{font-weight:800;font-size:clamp(1.75rem,4.9vw,4.6rem);line-height:1;letter-sp
   .talk{position:relative}
   #note{right:7.6rem;bottom:1rem;max-width:calc(100vw - 8.6rem);font-size:.85rem}
   .bad{grid-template-columns:minmax(0,1fr)}
-  .jobs div{grid-template-columns:minmax(0,1fr);gap:.2rem}
 }
 @media(max-width:760px) and (max-height:740px){
-  .stage{min-height:560px}
+  :root{--stage-min:560px}
   #say,#say.long{font-size:1.5rem}
   .talk{min-height:11.9rem}
   #go{font-size:.85rem}
