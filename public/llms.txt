@@ -11,6 +11,7 @@
 
 ## Selected Projects
 - Bolo (macOS voice dictation powered by Telnyx AI): https://a692570.github.io/bolo/ | https://github.com/a692570/bolo
+- Whodoku (murder mystery logic puzzle game): https://a692570.github.io/whodoku/ | https://github.com/a692570/whodoku
 - LLM Price Chart (flagship API pricing tracker): https://a692570.github.io/llm-price-chart/ | https://github.com/a692570/llm-price-chart
 - Awesome Product Marketing (AI-era PMM resources): https://a692570.github.io/awesome-product-marketing/ | https://github.com/a692570/awesome-product-marketing
 - Deckmason (AI presentation skill for coding agents): https://github.com/a692570/deckmason
