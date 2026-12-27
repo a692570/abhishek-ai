@@ -28,6 +28,7 @@ REQUIRED_FILES = [
     "writing/calculator-vs-employee/index.html",
     "sites/index.html",
     "now/index.html",
+    "whodoku/index.html",
     "reading/index.html",
     "rss.xml",
     "llms.txt",

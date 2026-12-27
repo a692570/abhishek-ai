@@ -16,7 +16,7 @@ export const ESSAY_LINES: Record<string, string> = {
 // `label` says what the project is. `line` is what he says about it.
 export const PROJECTS = [
   { name: "Bolo", label: "Voice dictation app for Mac", line: "I wanted my own voice dictation app. So I built one.", cta: "Get Bolo", href: "https://a692570.github.io/bolo/" },
-  { name: "Whodoku", label: "Murder mystery logic puzzles", line: "I love Sudoku and a good classic whodunit, so I made a game that has both. Anyone can play it.", cta: "Play Whodoku", href: "https://a692570.github.io/whodoku/" },
+  { name: "Whodoku", label: "Murder mystery logic puzzles", line: "I love Sudoku and a good classic whodunit, so I made a game that has both. Anyone can play it.", cta: "Play Whodoku", href: "https://abhisheksharma.si/whodoku/" },
   { name: "LLM Price Chart", label: "Flagship API prices since 2025", line: "Tracking what intelligence costs over time.", cta: "Open LLM Price Chart", href: "https://a692570.github.io/llm-price-chart/" },
   { name: "Awesome Product Marketing", label: "Resource list for marketers", line: "A curated, opinionated list of AI-era resources for product marketers.", cta: "Open Awesome Product Marketing", href: "https://a692570.github.io/awesome-product-marketing/", wide: true },
   { name: "Deckmason", label: "Slide decks for coding agents", line: "Teaching coding agents to make presentations.", cta: "See Deckmason on GitHub", href: "https://github.com/a692570/deckmason" },
