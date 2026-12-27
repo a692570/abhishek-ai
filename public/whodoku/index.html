@@ -193,6 +193,11 @@ h1 button{display:flex;align-items:center;gap:inherit;font-weight:inherit;text-t
 }
 .card,.say,.resume,.confirm,.caselist button,.accuse button,.card .face,.picker button,.cell .who{border-radius:0}
 .resume{border-width:3px}
+.copied{margin-top:14px;border:2px solid var(--ink);background:var(--card);padding:12px;text-align:center}
+.copied[hidden]{display:none}
+.copied p{margin:0 0 8px}
+.copied input{width:100%;font:inherit;font-size:12px;color:var(--ink);background:#fff;border:1.5px solid var(--ink);padding:7px}
+.home>.confirm{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -1148,6 +1153,75 @@ function mini(q){
   }
   return `<svg viewBox="-1 -1 ${n*u+2} ${n*u+2}" aria-hidden="true">${fill}<path d="${walls}" stroke="var(--wall)" stroke-width="1.6" stroke-linecap="square" fill="none"/></svg>`;
 }
+// ---------- moving progress to another device ----------
+// Everything travels after the # in a link, which the browser never sends to a server.
+// [version, current case, learned, guide off, stars per case (0 = unsolved), unfinished boards]
+let incoming=null;
+function progressLink(){
+  const stars=CASES.map((q,i)=>{const s=store.cases[i]; return s&&s.solved?s.best||1:0;}).join('');
+  const boards=Object.entries(store.cases).filter(([,s])=>touched(s)&&!s.done)
+    .map(([i,s])=>[+i,s.sig,s.pos,Object.keys(s.crosses).map(Number),Object.entries(s.notes).filter(([,l])=>l.length).map(([x,l])=>[+x,l]),s.time,s.hints,s.wrong||0]);
+  const data=btoa(JSON.stringify([1,store.cur,+!!store.learned,+!!store.guideOff,stars,boards])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://abhisheksharma.si/whodoku/';
+  return base+'#p='+data;
+}
+// anyone can type a link, so only take values that make sense for the case they're for
+function readLink(hash){
+  if(!hash.startsWith('#p=')) return null;
+  try{
+    const [v,cur,learned,guideOff,stars,boards]=JSON.parse(atob(hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')));
+    if(v!==1||typeof stars!=='string'||stars.length!==CASES.length) return {broken:true};
+    const whole=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
+    const cases={};
+    CASES.forEach((q,i)=>{
+      const best=+stars[i];
+      if(best>=1&&best<=3) cases[i]=Object.assign(fresh(q),{solved:1,best,done:true,pos:q.solution.slice()});
+    });
+    for(const [i,sig,pos,crosses,notes,time,hints,wrong] of boards){
+      const q=whole(i,CASES.length-1)&&CASES[i]; if(!q||q.sig!==sig) continue;
+      const cells=q.n*q.n, ok=x=>whole(x,cells-1)&&q.rooms[x]>=0, used=new Set();
+      const b=Object.assign(fresh(q),{solved:cases[i]?1:0,best:cases[i]?cases[i].best:0});
+      b.pos=b.pos.map((_,p)=>{const x=pos[p]; if(!ok(x)||used.has(x)) return -1; used.add(x); return x;});
+      crosses.filter(ok).forEach(x=>b.crosses[x]=1);
+      notes.forEach(([x,l])=>{ if(ok(x)) b.notes[x]=l.filter(p=>whole(p,q.n-2)); });
+      b.time=whole(time,1e7)?time:0; b.hints=whole(hints,999)?hints:0; b.wrong=whole(wrong,999)?wrong:0;
+      cases[i]=b;
+    }
+    return {cur:whole(cur,CASES.length-1)?cur:0,learned:!!learned,guideOff:!!guideOff,cases};
+  }catch(e){ return {broken:true}; }
+}
+// merge, so that nothing already solved on this device is ever lost
+function bringOver(d){
+  for(const i in d.cases){
+    const there=d.cases[i], here=store.cases[i], solvedHere=!!(here&&here.solved);
+    const take=solvedHere&&!there.solved?here:there;
+    if(solvedHere||there.solved){ take.solved=1; take.best=Math.max(here?.best||0,there.best||0); }
+    store.cases[i]=take;
+  }
+  store.cur=d.cur; store.learned=store.learned||d.learned; store.guideOff=store.guideOff||d.guideOff;
+}
+function takeLink(){
+  const d=readLink(location.hash); if(!d) return false;
+  incoming=d;
+  try{ window.history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  return true;
+}
+function incomingBox(){
+  if(!incoming) return '';
+  if(incoming.broken) return `<div class="confirm" role="alert"><p>That progress link didn’t work. Copy it again and make sure you get the whole thing.</p><button class="btn primary" data-act="ignore">Got it</button></div>`;
+  const n=Object.values(incoming.cases).filter(x=>x.solved).length;
+  return `<div class="confirm" role="alert"><p>This link has your game on it, with ${plural(n,'solved case')}. Want to bring it over? Anything you’ve already solved here stays solved.</p><button class="btn primary" data-act="bring">Yes, bring it over</button> <button class="btn" data-act="ignore">No thanks</button></div>`;
+}
+function copyProgress(){
+  const link=progressLink();
+  const say=ok=>{
+    const box=$('copied'); if(!box) return;
+    box.innerHTML=`<p>${ok?'Copied. Open this link':'Copy this link and open it'} on your other phone or laptop and you can carry on from there. If you play more here, copy a new one.</p><input readonly value="${link}" aria-label="Your progress link">`;
+    box.hidden=false; box.querySelector('input').select();
+  };
+  if(navigator.clipboard) navigator.clipboard.writeText(link).then(()=>say(true),()=>say(false)); else say(false);
+}
+
 // a ready-to-send email: nothing for the player to fill in
 const CONTACT='purdue.abhishek@gmail.com';
 function requestLink(solved){
@@ -1162,6 +1236,7 @@ function home(confirming){
   const solved=Object.values(store.cases).filter(s=>s.solved).length;
   $('home').innerHTML=`<h1><i aria-hidden="true"></i>Whodoku</h1>
   <p class="premise">Somebody’s been killed, and you get to figure out who did it. There are 80 cases to work through.</p>
+  ${incomingBox()}
   <div class="resume">${mini(q)}<div>
     <small>Case ${i+1} of ${CASES.length}, ${TIERS[Math.floor(i/16)]}</small>
     <strong>${q.title}</strong>
@@ -1171,7 +1246,8 @@ function home(confirming){
   </div></div>
   ${confirming?`<div class="confirm" role="alert"><p>If you start a new game, you’ll lose ${solved===0?'what you’ve done so far':solved===1?'your progress, including the case you’ve solved':`your progress, including the ${solved} cases you’ve solved`}.</p>
     <button class="btn primary" data-act="erase">Yes, start over</button> <button class="btn" data-act="keep">No, keep it</button></div>`
-  :`<div class="menu">${going?'<button class="btn" data-act="new">New game</button>':''}<button class="btn" data-act="list">All cases</button><button class="btn" data-act="rules">How to play</button>${going||store.learned?'<button class="btn" data-act="tutorial">Tutorial</button>':''}</div>`}
+  :`<div class="menu">${going?'<button class="btn" data-act="new">New game</button>':''}<button class="btn" data-act="list">All cases</button><button class="btn" data-act="rules">How to play</button>${going||store.learned?'<button class="btn" data-act="tutorial">Tutorial</button>':''}${going?'<button class="btn" data-act="copy">Copy my progress</button>':''}</div>
+  <div class="copied" id="copied" hidden></div>`}
   <ul class="ladder">${TIERS.map((t,k)=>{
     let pips='', done=0;
     for(let j=k*16;j<k*16+16;j++){ const on=!!(store.cases[j]&&store.cases[j].solved); if(on) done++; pips+=`<i class="${on?'on':''}"></i>`; }
@@ -1249,6 +1325,8 @@ function help(){
   </ol>
   <h3><span>Opening new levels</span></h3>
   <p>You start with Rookie. Once you’ve solved 8 cases in a level, the next one opens. Inside a level, play them in any order you like.</p>
+  <h3><span>Playing somewhere else</span></h3>
+  <p>Your game saves itself in this browser. To carry on from another phone or laptop, tap Copy my progress on the start screen and open that link over there.</p>
   <h3><span>Stars</span></h3>
   <p><span class="stars">★★★</span> You get all three if you use no hints and name the right person first time. Hints and wrong names cost you.</p>
   <h3><span>If you’re on a keyboard</span></h3>
@@ -1301,6 +1379,9 @@ document.addEventListener('click',ev=>{
   if(a==='new'){ if(hasProgress()) home(true); else newGame(); }
   if(a==='erase') newGame();
   if(a==='keep') home();
+  if(a==='copy') copyProgress();
+  if(a==='bring'){ bringOver(incoming); incoming=null; home(); }
+  if(a==='ignore'){ incoming=null; home(); }
   if(a==='list') caseList();
   if(a==='rules') help();
   if(a==='tutorial') openTutorial();
@@ -1354,8 +1435,9 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(); }
 function start(hot){
   try{ load(JSON.parse(localStorage.getItem(KEY))); }catch(e){}
   if(hot&&hot.cases) load(hot);
-  if(hot&&hot.screen==='game') openCase(store.cur); else home();
+  if(!takeLink()&&hot&&hot.screen==='game') openCase(store.cur); else home();
 }
+window.addEventListener('hashchange',()=>{ if(!takeLink()) return; if($('dlg').open) $('dlg').close(); home(); });
 window.claude?.hot?.snapshot?.(()=>Object.assign({screen},store));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 })();
