@@ -63,7 +63,13 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 40px;display:grid;grid-temp
 .cell .win{position:absolute;background:var(--card);border:2px solid var(--glass);z-index:3;pointer-events:none}
 .win.t,.win.b{left:18%;right:18%;height:7px}.win.l,.win.r{top:18%;bottom:18%;width:7px}
 .win.t{top:-2px}.win.b{bottom:-2px}.win.l{left:-2px}.win.r{right:-2px}
-.cell.lined::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:.09;pointer-events:none}
+.cell.lined::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:.13;pointer-events:none}
+.cell.lined.sweep::after{animation:sweep .45s ease-out both;animation-delay:var(--d)}
+@keyframes sweep{0%{opacity:0}45%{opacity:.5}100%{opacity:.13}}
+.cell .who.drop{animation:drop .6s cubic-bezier(.3,1.5,.5,1) .25s both}
+@keyframes drop{from{transform:translateY(-140%) scale(1.3);opacity:0}}
+.cell .who.killer{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent);animation:lit .5s ease-in-out 3}
+@keyframes lit{50%{box-shadow:0 0 0 11px var(--accent);transform:scale(1.12)}}
 .cell .x{z-index:4;padding:26%;stroke:var(--ink);opacity:.75}
 .cell .who{position:absolute;inset:8%;z-index:5;border-radius:3px;overflow:hidden;border:2px solid var(--ink);background:var(--card);pointer-events:none}
 .cell .who svg{width:100%;height:100%;display:block}
@@ -104,6 +110,7 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 40px;display:grid;grid-temp
 .boardwrap.coach-top #say{order:-1}
 .boardwrap.coach-top .picker,.boardwrap.coach-top .picked{display:none}
 .boardwrap.coach-top .say{margin:0 0 10px}
+.boardwrap.coach-top .say p{font-size:16px;font-weight:600;flex-basis:200px}
 .modehelp{margin:8px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .modehelp[hidden]{display:none}
 .btn.want{outline:4px solid var(--accent);outline-offset:2px}
@@ -139,7 +146,7 @@ dialog::backdrop{background:#0009}
 .accuse button:disabled{opacity:.35}
 .stamp{display:inline-block;border:4px double var(--accent);color:var(--accent);font-weight:800;font-size:28px;text-transform:uppercase;padding:4px 16px;transform:rotate(-5deg);animation:stamp .35s ease-out}
 @keyframes stamp{from{transform:rotate(-5deg) scale(2);opacity:0}}
-@media (prefers-reduced-motion:reduce){.stamp{animation:none}}
+@media (prefers-reduced-motion:reduce){.stamp,.cell.lined.sweep::after,.cell .who.drop,.cell .who.killer{animation:none}}
 main[hidden],header[hidden],.home[hidden],.casehead .meta[hidden],.tools[hidden]{display:none}
 h1 button{display:flex;align-items:center;gap:inherit;font-weight:inherit;text-transform:inherit;letter-spacing:inherit}
 .casehead .case-text{flex:1 1 420px;min-width:0}
@@ -827,13 +834,13 @@ const TUTORIAL={
   people:[{name:'Ada',skin:1,hair:'bun',hc:0,shirt:0},{name:'Cal',skin:0,hair:'side',hc:3,shirt:1},{name:'Bea',skin:3,hair:'long',hc:1,shirt:2,glasses:true},{name:'Vic',skin:0,hair:'crop',hc:4,shirt:7}],
   clues:[[{t:'on',o:'chair'}],[{t:'near',o:'plant'}],[{t:'window'}],[]], globals:[], solution:[1,8,7,14],
   story:"{v} is dead, and there were three other people in the house. Figure out where everyone was standing and you'll know who was alone with {v}.",
-  ending:"And that's the whole game. Every case works like this one, just with a bigger floor and trickier clues.",
+  ending:"That's the whole game. Ready for a real one?",
   steps:[
-    {p:0,cell:1,mode:'place',fits:[1],text:'Don’t guess. Look for the clue with the fewest possible squares. <strong>Ada was sitting in a chair</strong>, and there’s only one chair. Tap it.'},
-    {p:1,cell:13,mode:'cross',fits:[8,13],text:'Ada’s row and column are shaded now, so nobody else fits there. <strong>Cal was next to a plant</strong>, and one of the two dashed squares is shaded. Tap <strong>Cross out</strong>, then tap that square.'},
-    {p:1,cell:8,mode:'place',fits:[8],text:'That leaves one square for Cal. Tap <strong>Place</strong>, then tap it.'},
-    {p:2,cell:7,mode:'note',fits:[3,7],text:'<strong>Bea was at a window</strong>, the blue marks on the walls. <strong>Pencil</strong> is for maybes. Tap it, then tap the window that isn’t shaded.'},
-    {p:2,cell:7,mode:'place',fits:[7],text:'The other window is in Ada’s row, so that maybe is a sure thing. Tap <strong>Place</strong> and put Bea there.'},
+    {p:0,cell:1,mode:'place',fits:[1],text:'Ada sat in a chair. Tap it.'},
+    {p:1,cell:13,mode:'cross',fits:[8,13],text:'Grey is taken. Cross out that square.'},
+    {p:1,cell:8,mode:'place',fits:[8],text:'Now tap Place. Put Cal there.'},
+    {p:2,cell:7,mode:'note',fits:[3,7],text:'Bea was at a window. Pencil it.'},
+    {p:2,cell:7,mode:'place',fits:[7],text:'Now you’re sure. Place Bea.'},
   ]
 };
 const MODE={place:'Place',cross:'Cross out',note:'Pencil'};
@@ -844,12 +851,12 @@ function load(d){
   if(!d||!d.cases) return;
   const keep={};
   for(const k in d.cases) if(CASES[k]&&d.cases[k].sig===CASES[k].sig) keep[k]=d.cases[k];
-  store={cur:Math.min(Math.max(d.cur|0,0),CASES.length-1),cases:keep,guideOff:!!d.guideOff,learned:!!d.learned};
+  store={cur:Math.min(Math.max(d.cur|0,0),CASES.length-1),cases:keep,guideOff:!!d.guideOff,learned:!!d.learned,tips:d.tips||{}};
 }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} }
 const fresh=c=>({sig:c.sig,pos:Array(c.n).fill(-1),crosses:{},notes:{},elim:{},time:0,hints:0,solved:0,done:false,wrong:0,best:0});
 let asking=false;
-let c, st, sel=0, mode='place', history=[], hint=null, message=null, cursor=-1;
+let c, st, sel=0, mode='place', history=[], hint=null, message=null, cursor=-1, tip=null, idle=0;
 
 function openCase(i){
   store.cur=(i+CASES.length)%CASES.length;
@@ -858,14 +865,14 @@ function openCase(i){
   if(st.sig!==c.sig) st=fresh(c);
   store.cases[store.cur]=st;
   sel=Math.max(0,st.pos.findIndex((v,p)=>v<0&&p<c.n-1));
-  mode='place'; history=[]; hint=null; message=null; cursor=-1; asking=false; followGuide();
+  mode='place'; history=[]; hint=null; message=null; tip=null; idle=0; cursor=-1; asking=false; followGuide();
   paint(TIER_COLORS[Math.floor(store.cur/16)]); screen='game'; $('home').hidden=true; $('top').hidden=false; $('game').hidden=false;
   buildBoard(); render(); save(); window.scrollTo(0,0);
 }
 
 function openTutorial(){
   if($('dlg').open) $('dlg').close();
-  paint(TIER_COLORS[0]); asking=false; c=TUTORIAL; st=fresh(c); sel=0; mode='place'; history=[]; hint=null; message=null; cursor=-1; followGuide();
+  paint(TIER_COLORS[0]); asking=false; c=TUTORIAL; st=fresh(c); sel=0; mode='place'; history=[]; hint=null; message=null; tip=null; idle=0; cursor=-1; followGuide();
   screen='game'; $('home').hidden=true; $('top').hidden=false; $('game').hidden=false;
   buildBoard(); render(); window.scrollTo(0,0);
 }
@@ -974,6 +981,7 @@ function render(){
   $('btnUndo').hidden=$('btnRestart').hidden=$('btnHint').hidden=!!c.tutorial;
   document.querySelector('.boardwrap').classList.toggle('coach-top',!!c.tutorial);
   $('story').textContent=tell(c,c.story);
+  $('story').hidden=!!c.tutorial;
   const placedCells=st.pos.filter(v=>v>=0);
   const scene=st.done?c.rooms[c.solution[V]]:-9;
   const guide=guideStep();
@@ -987,7 +995,7 @@ function render(){
     let html=el.dataset.base;
     if(p>=0){
       const wrong=bad.has(p)||(showWrong&&p<V&&c.solution[p]!==i);
-      html+=`<span class="who${wrong?' wrong':''}">${face(c.people[p],p===V)}<b>${letter(p)}</b></span>`;
+      html+=`<span class="who${wrong?' wrong':''}${st.done&&p===killerOf(c)?' killer':''}">${face(c.people[p],p===V)}<b>${letter(p)}</b></span>`;
     } else if(st.crosses[i]){
       html+=`<svg class="x" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke-width="1.800" fill="none"/></svg>`;
     } else if(st.notes[i]&&st.notes[i].length){
@@ -1013,7 +1021,7 @@ function render(){
   $('picked').innerHTML=sel>=0&&sel<V?`<strong>${c.people[sel].name}</strong> ${clueText(c,sel)}`:'';
   $('globals').innerHTML=c.globals.map(g=>`<li>${globalText(g)}</li>`).join('');
   $('globals').hidden=!c.globals.length;
-  ['Place','Cross','Note'].forEach(m=>{ const b=$('m'+m); b.setAttribute('aria-pressed',mode===m.toLowerCase()); b.classList.toggle('want',!!guide&&guide.mode===m.toLowerCase()&&mode!==guide.mode); });
+  ['Place','Cross','Note'].forEach(m=>{ const b=$('m'+m); b.setAttribute('aria-pressed',mode===m.toLowerCase()); b.classList.toggle('want',mode!==m.toLowerCase()&&(guide?guide.mode===m.toLowerCase():!!tip&&tip.btn===m.toLowerCase())); });
   const nameSel=sel>=0&&sel<V?c.people[sel].name:'someone';
   $('modehelp').hidden=st.done||guiding();
   $('modehelp').textContent=mode==='place'?`Tap a square to put ${nameSel} there. Tap someone on the board to pick them up.`:mode==='cross'?'Tap a square to rule it out. Nothing gets placed.':`Tap the squares where ${nameSel} might be. It’s a note, not a move.`;
@@ -1033,7 +1041,7 @@ function renderSay(guide,probs){
     btns=c.tutorial?[['first','Start case 1','primary'],['home','Home','']]:[['next','Next case','primary'],['again','Play again','']];
     if(!c.tutorial) text=`<span class="stars">${stars(st.best)}</span> `+text;
   } else if(guide){
-    cls+=' coach'; text=(message?message+' ':'')+guideText(guide); btns=c.tutorial?[['home','Leave','']]:[['skipguide','Skip the guide','']];
+    cls+=' coach'; text=c.tutorial?message||guide.text:(message?message+' ':'')+guideText(guide); btns=c.tutorial?[['home','Leave','']]:[['skipguide','Skip the guide','']];
   } else if(hint){
     cls+=' hintbox'; text=hint.text;
     btns=hint.place?[['doplace','Place '+c.people[hint.place[0]].name,'primary'],['dismiss','Got it','']]:hint.fix?[['fix','Remove '+c.people[hint.p].name,'primary'],['dismiss','Got it','']]:[['hint','What’s next?','primary'],['dismiss','Got it','']];
@@ -1046,15 +1054,19 @@ function renderSay(guide,probs){
   } else if(allPlaced()){
     const w=wrongOnes();
     if(w.length){ cls+=' err'; text=`Everyone’s on the board, but ${w.length===1?'one person is':w.length+' people are'} in the wrong spot.`; btns=[['showwrong',showWrong?'Hide them':'Show me which','']]; }
-    else { const v=c.people[c.n-1].name; text=c.tutorial?`Nice, that’s everyone. There’s only one row and one column left, so that’s where ${v} was. Whoever’s in the same room as ${v} did it.`:`Everyone’s where they should be, which puts ${v} in the last square.`+(guiding()?' The killer is whoever else is in that room.':' So who did it?'); btns=[['accuse','Name the killer','primary']]; }
-  }
+    else { const v=c.people[c.n-1].name; text=c.tutorial?`${v} gets what’s left. Who shared the room?`:`Everyone’s where they should be, which puts ${v} in the last square.`+(guiding()?' The killer is whoever else is in that room.':' So who did it?'); btns=[['accuse','Name the killer','primary']]; }
+  } else if(tip){ cls+=' coach'; text=tip.text; }
   if(!text){ box.innerHTML=''; return; }
   box.innerHTML=`<div class="${cls}"><p>${text}</p>${btns.map(([a,l,k])=>`<button class="btn ${k}" data-act="${a}">${l}</button>`).join('')}</div>`;
 }
 
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function renderClock(){ $('clock').textContent=fmt(st.time); }
-setInterval(()=>{ if(screen==='game'&&!st.done&&!document.hidden&&!$('dlg').open){ st.time++; renderClock(); if(st.time%5===0) save(); } },1000);
+setInterval(()=>{
+  if(screen!=='game'||st.done||document.hidden||$('dlg').open) return;
+  st.time++; renderClock(); if(st.time%5===0) save();
+  if(++idle===60&&!c.tutorial&&!guiding()&&!hint&&!message&&!allPlaced()&&!problems().length) showTip('stuck','Stuck? Try the clue with the fewest squares.');
+},1000);
 
 // ---------- moves ----------
 function snap(){ history.push(JSON.stringify([st.pos,st.crosses,st.notes])); if(history.length>300) history.shift(); }
@@ -1063,7 +1075,7 @@ function syncVictim(){
   const V=c.n-1;
   st.pos[V]=allPlaced()&&!wrongOnes().length?c.solution[V]:-1;
 }
-function after(){ asking=false; showWrong=false; hint=null; message=null; syncVictim(); save(); followGuide(); render(); }
+function after(){ asking=false; showWrong=false; hint=null; message=null; tip=null; idle=0; syncVictim(); save(); followGuide(); render(); }
 function followGuide(){ const g=guideStep(); if(g) sel=g.p; }
 function tap(i, how){
   if(st.done||c.rooms[i]<0) return;
@@ -1075,7 +1087,7 @@ function tap(i, how){
   if(c.tutorial){
     const g=guideStep();
     if(g&&m!==g.mode){ message=`Tap ${MODE[g.mode]} first.`; return render(); }
-    if(g&&i!==g.cell){ message='Not that one. Try the striped square.'; return render(); }
+    if(g&&i!==g.cell){ message='Try the striped square.'; return render(); }
     if(g) sel=g.p;
     if(m==='cross'){ snap(); st.crosses[i]=1; return after(); }
   } else {
@@ -1088,7 +1100,17 @@ function tap(i, how){
     if(k>=0) list.splice(k,1); else list.push(sel);
     st.notes[i]=list; delete st.crosses[i]; return after();
   }
-  place(sel,i);
+  // they put someone down while the clue still allows several squares
+  const who=sel, V=c.n-1;
+  problems(); // makes sure the case is compiled
+  const open=compiled.K.dom[who].filter(x=>!st.pos.some((j,q)=>q!==who&&q<V&&j>=0&&E.clash(c.n,x,j)));
+  place(who,i);
+  if(open.length>=3&&!guiding()&&!allPlaced()&&!problems().length) showTip('guess','Not certain? Pencil it in first.','note');
+}
+function showTip(id,text,btn){
+  store.tips=store.tips||{};
+  if(store.tips[id]) return;
+  store.tips[id]=1; tip={text,btn}; save(); render();
 }
 function place(p,i){
   snap();
@@ -1096,7 +1118,24 @@ function place(p,i){
   for(const k in st.notes) st.notes[k]=st.notes[k].filter(q=>q!==p);
   const next=[...Array(c.n-1).keys()].map(k=>(p+1+k)%(c.n-1)).find(k=>st.pos[k]<0);
   sel=next===undefined?p:next;
+  const V=c.n-1, hadVictim=st.pos[V]>=0;
   after();
+  sweep(i);
+  if(!hadVictim&&st.pos[V]>=0) cells[st.pos[V]].querySelector('.who')?.classList.add('drop');
+}
+// grey runs out from the square along its row and column, so you see the rule happen
+let sweepTimer=0;
+function sweep(i){
+  const n=c.n, r=Math.floor(i/n), k=i%n;
+  clearTimeout(sweepTimer);
+  cells.forEach(el=>el.classList.remove('sweep'));
+  void $('board').offsetWidth;
+  cells.forEach((el,j)=>{
+    if(j===i||!E.clash(n,i,j)) return;
+    el.style.setProperty('--d',(Math.abs(Math.floor(j/n)-r)+Math.abs(j%n-k))*45+'ms');
+    el.classList.add('sweep');
+  });
+  sweepTimer=setTimeout(()=>cells.forEach(el=>el.classList.remove('sweep')),1200);
 }
 
 // ---------- hints ----------
@@ -1344,7 +1383,7 @@ function home(confirming){
   <p class="made">I’m Abhishek, and I made this. <a href="https://abhisheksharma.si/">See what else I’m up to</a></p>`;
   window.scrollTo(0,0);
 }
-function newGame(){ store={cur:0,cases:{},learned:store.learned,guideOff:store.learned}; openCase(0); }
+function newGame(){ store={cur:0,cases:{},learned:store.learned,guideOff:store.learned,tips:store.tips}; openCase(0); }
 
 // ---------- dialogs ----------
 function show(html){ $('dlgBody').innerHTML=html; const d=$('dlg'); if(!d.open) d.showModal(); d.scrollTop=0; }
@@ -1434,14 +1473,20 @@ function verdict(btn){
     return;
   }
   const nextTier=c.tutorial?0:tierOf(store.cur)+1, wasOpen=c.tutorial||nextTier>4||tierOpen(nextTier);
-  st.done=true; st.solved=1; hint=null;
+  st.done=true; st.solved=1; hint=null; tip=null; message=null;
+  $('dlg').close();
   if(c.tutorial){
     store.learned=true; store.guideOff=true; save(); render();
-    return show(head('Practice case')+`<p><span class="stamp">Case closed</span></p><p>It was <strong>${c.people[k].name}</strong>, ${inRoom(c,room)}.</p><p class="ending">${c.ending}</p><p><button class="btn primary" data-act="first">Start case 1</button> <button class="btn" data-act="home">Home</button></p>`);
+    return reveal(head('Practice case')+`<p><span class="stamp">Case closed</span></p><p>It was <strong>${c.people[k].name}</strong>, ${inRoom(c,room)}.</p><p class="ending">${c.ending}</p><p><button class="btn primary" data-act="first">Start case 1</button> <button class="btn" data-act="home">Home</button></p>`);
   }
   const got=rate(), why=got===3?'You didn’t need a hint, and you got the name first time.':'You solved it with '+[st.hints?plural(st.hints,'hint'):'',st.wrong?plural(st.wrong,'wrong name'):''].filter(Boolean).join(' and ')+'.';
   st.best=Math.max(st.best||0,got); save(); render();
-  show(head(c.title)+`<p><span class="stamp">Case closed</span></p><span class="stars big" aria-label="${got} of 3 stars">${stars(got)}</span><p>${why} It took you ${fmt(st.time)}.</p><p>It was <strong>${c.people[k].name}</strong>, ${inRoom(c,room)}.</p><p class="ending">${tell(c,c.ending)}</p>${!wasOpen&&tierOpen(nextTier)?`<p class="opened">That’s ${NEED} ${TIERS[nextTier-1]} cases, so ${TIERS[nextTier]} is open now.</p>`:''}<p><button class="btn primary" data-act="next">Next case</button></p>`);
+  reveal(head(c.title)+`<p><span class="stamp">Case closed</span></p><span class="stars big" aria-label="${got} of 3 stars">${stars(got)}</span><p>${why} It took you ${fmt(st.time)}.</p><p>It was <strong>${c.people[k].name}</strong>, ${inRoom(c,room)}.</p><p class="ending">${tell(c,c.ending)}</p>${!wasOpen&&tierOpen(nextTier)?`<p class="opened">That’s ${NEED} ${TIERS[nextTier-1]} cases, so ${TIERS[nextTier]} is open now.</p>`:''}<p><button class="btn primary" data-act="next">Next case</button></p>`);
+}
+function reveal(html){
+  const q=c, wait=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1500;
+  $('board').scrollIntoView({block:'nearest'});
+  setTimeout(()=>{ if(screen==='game'&&c===q&&st.done&&!$('dlg').open) show(html); },wait);
 }
 // three stars: no hints and the right name first time
 const rate=()=>Math.max(1,3-(st.hints>0)-(st.hints>3)-(st.wrong>0));
