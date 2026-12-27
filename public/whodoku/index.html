@@ -116,6 +116,15 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 40px;display:grid;grid-temp
 .btn.want{outline:4px solid var(--accent);outline-offset:2px}
 .card.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);opacity:1}
 .card .where.no{color:var(--bad)}
+.intro{border:3px solid var(--ink);background:var(--card);padding:14px}
+.intro-go{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.intro-go .btn{padding:10px 18px}
+.demo{display:flex;flex-direction:column;align-items:center;gap:8px}
+.demo-cap{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;font-size:15px;font-weight:600;text-align:center;line-height:1.35}
+.demo-face{flex:0 0 36px;height:36px;border:1.5px solid var(--ink)}
+.demo-face svg{display:block;width:100%;height:100%}
+.demo-board{width:min(100%,280px)}
+.demo-pause{font-size:12px;text-decoration:underline;text-underline-offset:.2em;color:var(--muted);padding:2px 8px}
 .newclue{grid-column:1/-1;margin:0;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:var(--card)}
 .newclue[hidden]{display:none}
 .say.coach{border:2px solid var(--accent)}
@@ -879,6 +888,17 @@ function openTutorial(){
 
 // ---------- board ----------
 let cells=[];
+// furniture, walls, windows and the object's name for one square
+function cellArt(q,i){
+  const n=q.n, r=Math.floor(i/n), k=i%n, room=q.rooms, obj=q.objects;
+  const same=(dr,dk)=>{const y=r+dr,x=k+dk;return y>=0&&x>=0&&y<n&&x<n&&room[y*n+x]===room[i];};
+  const j={t:same(-1,0)&&obj[i-n]===obj[i],b:same(1,0)&&obj[i+n]===obj[i],l:same(0,-1)&&obj[i-1]===obj[i],r:same(0,1)&&obj[i+1]===obj[i]};
+  const w=[same(-1,0)?0:2,same(0,1)?0:2,same(1,0)?0:2,same(0,-1)?0:2];
+  let html=(obj[i]?objSvg(obj[i],j):'')+`<span class="walls" style="border-width:${w.map(v=>v+'px').join(' ')}"></span>`;
+  for(const [cell,side] of q.windows) if(cell===i) html+=`<span class="win ${side}"></span>`;
+  if(obj[i]&&!j.t&&!j.l) html+=`<span class="objname">${OBJ[obj[i]]}</span>`;
+  return html;
+}
 function buildBoard(){
   const n=c.n, b=$('board');
   document.querySelector('.boardcol').style.setProperty('--n',n);
@@ -890,13 +910,7 @@ function buildBoard(){
     el.className='cell'; el.dataset.i=i; el.tabIndex=-1;
     if(room[i]<0){ el.classList.add('void'); el.disabled=true; b.appendChild(el); cells.push(el); continue; }
     el.style.background=`var(--r${room[i]%7})`;
-    const same=(dr,dk)=>{const y=r+dr,x=k+dk;return y>=0&&x>=0&&y<n&&x<n&&room[y*n+x]===room[i];};
-    const j={t:same(-1,0)&&obj[i-n]===obj[i],b:same(1,0)&&obj[i+n]===obj[i],l:same(0,-1)&&obj[i-1]===obj[i],r:same(0,1)&&obj[i+1]===obj[i]};
-    const w=[same(-1,0)?0:2,same(0,1)?0:2,same(1,0)?0:2,same(0,-1)?0:2];
-    let html=(obj[i]?objSvg(obj[i],j):'')+`<span class="walls" style="border-width:${w.map(v=>v+'px').join(' ')}"></span>`;
-    for(const [cell,side] of c.windows) if(cell===i) html+=`<span class="win ${side}"></span>`;
-    if(obj[i]&&!j.t&&!j.l) html+=`<span class="objname">${OBJ[obj[i]]}</span>`;
-    el.dataset.base=html;
+    el.dataset.base=cellArt(c,i);
     b.appendChild(el); cells.push(el);
   }
   // one label per room, on the longest run of its lowest row
@@ -1124,17 +1138,20 @@ function place(p,i){
   if(!hadVictim&&st.pos[V]>=0) cells[st.pos[V]].querySelector('.who')?.classList.add('drop');
 }
 // grey runs out from the square along its row and column, so you see the rule happen
-let sweepTimer=0;
-function sweep(i){
-  const n=c.n, r=Math.floor(i/n), k=i%n;
-  clearTimeout(sweepTimer);
-  cells.forEach(el=>el.classList.remove('sweep'));
-  void $('board').offsetWidth;
-  cells.forEach((el,j)=>{
+function sweepFrom(list,n,i){
+  const r=Math.floor(i/n), k=i%n;
+  list.forEach(el=>el.classList.remove('sweep'));
+  void list[0].offsetWidth; // restart the animation
+  list.forEach((el,j)=>{
     if(j===i||!E.clash(n,i,j)) return;
     el.style.setProperty('--d',(Math.abs(Math.floor(j/n)-r)+Math.abs(j%n-k))*45+'ms');
     el.classList.add('sweep');
   });
+}
+let sweepTimer=0;
+function sweep(i){
+  clearTimeout(sweepTimer);
+  sweepFrom(cells,c.n,i);
   sweepTimer=setTimeout(()=>cells.forEach(el=>el.classList.remove('sweep')),1200);
 }
 
@@ -1227,6 +1244,57 @@ function guideText(g){
   else if(g.open.length===1) why=`${g.fits.length} squares match that (the dashed ones), but only one of them is still in a free row and column.`;
   else why='Of the dashed squares, only the striped one still leaves room for everybody else.';
   return `${start}<strong>${name}</strong> ${clueText(c,g.p)} ${why} Tap the striped one.`;
+}
+
+// ---------- the demo: a tiny case that solves itself ----------
+// Its own board, so it doesn't give away the practice case.
+const DEMO={
+  n:4,
+  rooms:[0,0,0,1, 0,0,1,1, 2,2,1,1, 2,2,2,1],
+  objects:[null,null,'chair',null, null,null,null,'tv', 'plant',null,null,'rug', null,null,null,null],
+  windows:[[0,'t'],[15,'r']],
+  people:[{name:'Max',skin:2,hair:'crop',hc:0,shirt:1,beard:true},{name:'Ivy',skin:0,hair:'long',hc:5,shirt:6},{name:'Tom',skin:3,hair:'curly',hc:1,shirt:3},{name:'Vic',skin:1,hair:'side',hc:4,shirt:7}],
+  solution:[2,11,12,5]
+};
+// each step: who is on the board, what's highlighted, and one short line
+const FRAMES=[
+  {ms:2200,down:0,text:'Somebody killed Vic. Who?'},
+  {ms:1900,down:0,who:0,hint:[2],text:'<b>Max</b> sat in a chair.'},
+  {ms:2400,down:1,who:0,land:0,text:'That row and column are taken.'},
+  {ms:1700,down:1,who:1,hint:[11],text:'<b>Ivy</b> was on a rug.'},
+  {ms:1700,down:2,who:1,land:1,text:'<b>Ivy</b> was on a rug.'},
+  {ms:2600,down:2,who:2,fits:[9,12],text:'<b>Tom</b> was next to a plant.'},
+  {ms:2400,down:3,who:2,land:2,text:'Only one of those was free.'},
+  {ms:2400,down:4,who:3,land:3,text:'Vic gets the last square.'},
+  {ms:4200,down:4,who:0,end:true,text:'<b>Max</b> shared Vic’s room. Max did it.'}
+];
+function demo(box){
+  if(!box) return;
+  const q=DEMO, n=q.n;
+  box.innerHTML=`<div class="demo-cap"></div><div class="board demo-board" style="--n:${n}" aria-hidden="true">${q.rooms.map((r,i)=>`<div class="cell" style="background:var(--r${r%7})"></div>`).join('')}</div><button type="button" class="demo-pause" data-act="demopause">Pause</button>`;
+  const list=[...box.querySelectorAll('.cell')], cap=box.querySelector('.demo-cap'), art=q.rooms.map((_,i)=>cellArt(q,i));
+  let k=0;
+  const draw=()=>{
+    const f=FRAMES[k], down=q.solution.slice(0,f.down);
+    list.forEach((el,i)=>{
+      const p=down.indexOf(i);
+      el.innerHTML=art[i]+(p>=0?`<span class="who${f.land===p?' drop':''}${f.end&&p===0?' killer':''}">${face(q.people[p],p===3)}<b>${p===3?'V':q.people[p].name[0]}</b></span>`:'');
+      el.classList.toggle('busy',p>=0);
+      el.classList.toggle('lined',p<0&&down.some(j=>E.clash(n,i,j)));
+      el.classList.toggle('hint',!!f.hint&&f.hint.includes(i));
+      el.classList.toggle('fits',!!f.fits&&f.fits.includes(i));
+      el.classList.toggle('scene',!!f.end&&q.rooms[i]===q.rooms[q.solution[3]]);
+    });
+    if(f.land!==undefined&&f.land<3) sweepFrom(list,n,q.solution[f.land]); else list.forEach(el=>el.classList.remove('sweep'));
+    cap.innerHTML=(f.who!==undefined?`<span class="demo-face">${face(q.people[f.who],f.who===3)}</span>`:'')+`<span>${f.text}</span>`;
+  };
+  // stops by itself once it's off screen or replaced
+  const run=()=>{ if(!box.isConnected||!box.getClientRects().length) return; draw(); box.timer=setTimeout(()=>{ k=(k+1)%FRAMES.length; run(); },FRAMES[k].ms); };
+  box.toggle=btn=>{
+    if(btn.textContent==='Pause'){ clearTimeout(box.timer); btn.textContent='Play'; }
+    else { btn.textContent='Pause'; k=(k+1)%FRAMES.length; run(); }
+  };
+  run();
 }
 
 // ---------- home ----------
@@ -1359,13 +1427,12 @@ function home(confirming){
   $('home').innerHTML=`<h1><i aria-hidden="true"></i>Whodoku</h1>
   <p class="premise">Somebody’s been killed, and you get to figure out who did it. There are 80 cases to work through.</p>
   ${incomingBox()}
-  <div class="resume">${mini(going||store.learned?q:TUTORIAL)}<div>
-    <small>${going||store.learned?`Case ${i+1} of ${CASES.length}, ${TIERS[Math.floor(i/16)]}`:'Start here'}</small>
-    <strong>${going||store.learned?q.title:'Learn it on a tiny practice case'}</strong>
-    ${going?'<button class="btn primary" data-act="continue">Continue</button>'
-      :store.learned?'<button class="btn primary" data-act="new">New game</button>'
-      :'<button class="btn primary" data-act="tutorial">Start playing</button> <button class="btn" data-act="new">Skip the practice</button>'}
-  </div></div>
+  ${going||store.learned?`<div class="resume">${mini(q)}<div>
+    <small>Case ${i+1} of ${CASES.length}, ${TIERS[Math.floor(i/16)]}</small>
+    <strong>${q.title}</strong>
+    ${going?'<button class="btn primary" data-act="continue">Continue</button>':'<button class="btn primary" data-act="new">New game</button>'}
+  </div></div>`
+  :`<div class="intro"><div class="demo"></div><div class="intro-go"><button class="btn primary" data-act="tutorial">Start playing</button> <button class="btn" data-act="new">Skip the practice</button></div></div>`}
   ${confirming?`<div class="confirm" role="alert"><p>If you start a new game, you’ll lose ${solved===0?'what you’ve done so far':solved===1?'your progress, including the case you’ve solved':`your progress, including the ${solved} cases you’ve solved`}.</p>
     <button class="btn primary" data-act="erase">Yes, start over</button> <button class="btn" data-act="keep">No, keep it</button></div>`
   :`<div class="menu">${going?'<button class="btn" data-act="new">New game</button>':''}<button class="btn" data-act="list">All cases</button><button class="btn" data-act="rules">How to play</button>${going||store.learned?'<button class="btn" data-act="tutorial">Tutorial</button>':''}${going?'<button class="btn" data-act="copy">Copy my progress</button>':''}</div>
@@ -1381,6 +1448,7 @@ function home(confirming){
   <p class="total"><span class="stars">★</span> ${Object.values(store.cases).reduce((a,s)=>a+(s.best||0),0)} of ${CASES.length*3} stars</p>
   <div class="request"><a class="btn" href="${requestLink(solved)}">Request more cases</a></div>
   <p class="made">I’m Abhishek, and I made this. <a href="https://abhisheksharma.si/">See what else I’m up to</a></p>`;
+  demo($('home').querySelector('.demo'));
   window.scrollTo(0,0);
 }
 function newGame(){ store={cur:0,cases:{},learned:store.learned,guideOff:store.learned,tips:store.tips}; openCase(0); }
@@ -1420,6 +1488,7 @@ const icons=list=>`<span class="icons">${list.map(o=>`<span title="${OBJ[o]}">${
 function help(){
   show(head('How to play')+`
   <p>Somebody’s been killed. If you can work out where every suspect was standing, you’ll know who did it.</p>
+  <div class="demo"></div>
   <ul class="rules">
     <li>${diagram('lines')}<div><b>Only one person fits in each row and column</b>As soon as you place someone, their row and column get shaded and nobody else can go there.</div></li>
     <li><div class="icons">${['chair','bed','rug'].map(o=>objSvg(o)).join('')}</div><div><b>You can stand on floor, chairs, beds and rugs</b>Tables, plants, TVs, shelves and crates are in the way.<br>${icons(['table','plant','tv','shelf','crate'])}</div></li>
@@ -1461,6 +1530,7 @@ function help(){
     <dt>Ctrl Z</dt><dd>It undoes your last move.</dd>
   </dl>
   <p><button class="btn primary" data-act="close">Got it</button> <button class="btn" data-act="tutorial">Play the tutorial</button></p>`);
+  demo($('dlgBody').querySelector('.demo'));
 }
 function accuse(){
   show(head('Who killed '+c.people[c.n-1].name+'?')+`<p id="verdict">Pick whoever was alone with them.</p><div class="accuse">${c.people.slice(0,-1).map((p,k)=>`<button data-accuse="${k}">${face(p)}${p.name}</button>`).join('')}</div>`);
@@ -1501,6 +1571,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.accuse!==undefined) return verdict(t);
   const a=t.dataset.act;
   if(a==='close') $('dlg').close();
+  if(a==='demopause') t.closest('.demo').toggle(t);
   if(a==='restart'){ store.cases[store.cur]=Object.assign(fresh(c),{solved:st.solved,best:st.best}); openCase(store.cur); }
   if(a==='keepgoing'){ asking=false; render(); }
   if(a==='home'){ if($('dlg').open) $('dlg').close(); home(); }
