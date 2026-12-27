@@ -156,7 +156,6 @@ h1 button{display:flex;align-items:center;gap:inherit;font-weight:inherit;text-t
 .resume .btn{padding:10px 22px}
 .request{margin:22px 0 0;text-align:center}
 .request .btn{display:inline-block;text-decoration:none;color:inherit}
-.request p{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .menu{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}
 .confirm{margin-top:14px;border:2px solid var(--bad);border-radius:4px;background:var(--card);padding:12px;text-align:center}
 .confirm p{margin:0 0 10px}
@@ -1341,7 +1340,7 @@ function home(confirming){
   }).join('')}</ul>
   <p class="unlock">Solve ${NEED} cases in a level and the next one opens.</p>
   <p class="total"><span class="stars">★</span> ${Object.values(store.cases).reduce((a,s)=>a+(s.best||0),0)} of ${CASES.length*3} stars</p>
-  <div class="request"><a class="btn" href="${requestLink(solved)}">Request more cases</a><p>This opens an email to me at ${CONTACT}. It’s already written, so just hit send.</p></div>
+  <div class="request"><a class="btn" href="${requestLink(solved)}">Request more cases</a></div>
   <p class="made">I’m Abhishek, and I made this. <a href="https://abhisheksharma.si/">See what else I’m up to</a></p>`;
   window.scrollTo(0,0);
 }
