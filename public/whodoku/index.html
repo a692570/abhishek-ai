@@ -1210,7 +1210,7 @@ function incomingBox(){
   if(!incoming) return '';
   if(incoming.broken) return `<div class="confirm" role="alert"><p>That progress link didn’t work. Copy it again and make sure you get the whole thing.</p><button class="btn primary" data-act="ignore">Got it</button></div>`;
   const n=Object.values(incoming.cases).filter(x=>x.solved).length;
-  return `<div class="confirm" role="alert"><p>This link has your game on it, with ${plural(n,'solved case')}. Want to bring it over? Anything you’ve already solved here stays solved.</p><button class="btn primary" data-act="bring">Yes, bring it over</button> <button class="btn" data-act="ignore">No thanks</button></div>`;
+  return `<div class="confirm" role="alert"><p>This link has your game on it, ${n?'with '+plural(n,'solved case'):'partway through a case'}. Want to bring it over? Anything you’ve already solved here stays solved.</p><button class="btn primary" data-act="bring">Yes, bring it over</button> <button class="btn" data-act="ignore">No thanks</button></div>`;
 }
 function copyProgress(){
   const link=progressLink();
