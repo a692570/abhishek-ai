@@ -50,7 +50,7 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 40px;display:grid;grid-temp
 .casehead .meta{margin-left:auto;display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
 .casehead .meta span{padding:0 6px}
 .boardcol{min-width:0;position:sticky;top:8px}
-.boardwrap{max-width:min(100%,calc(100vh - 250px));min-width:min(100%,440px);margin:0 auto}
+.boardwrap{max-width:min(100%,calc(100vh - 330px));min-width:min(100%,440px);margin:0 auto}
 .frame{display:grid;grid-template-columns:18px minmax(0,1fr);grid-template-rows:18px auto}
 .colnums,.rownums{display:grid;color:var(--muted);font-size:11px;text-align:center;align-items:center}
 .colnums{grid-column:2;grid-template-columns:repeat(var(--n),1fr)}
@@ -98,6 +98,17 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 40px;display:grid;grid-temp
 .card.placed[aria-pressed="true"]{opacity:1}
 .card .where{display:block;color:var(--good);font-size:11px;font-weight:600}
 .card.victim{border-style:dashed;border-color:var(--ink);cursor:default}
+.objname{position:absolute;top:3px;left:50%;transform:translateX(-50%);z-index:3;font-size:max(8px,1.6cqw);font-weight:600;line-height:1.1;background:var(--card);padding:0 2px;white-space:nowrap;pointer-events:none}
+.cell.busy .objname{display:none}
+.boardwrap{display:flex;flex-direction:column}
+.boardwrap.coach-top #say{order:-1}
+.boardwrap.coach-top .picker,.boardwrap.coach-top .picked{display:none}
+.boardwrap.coach-top .say{margin:0 0 10px}
+.modehelp{margin:8px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+.modehelp[hidden]{display:none}
+.btn.want{outline:4px solid var(--accent);outline-offset:2px}
+.card.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);opacity:1}
+.card .where.no{color:var(--bad)}
 .newclue{grid-column:1/-1;margin:0;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:var(--card)}
 .newclue[hidden]{display:none}
 .say.coach{border:2px solid var(--accent)}
@@ -236,9 +247,9 @@ h1 button{display:flex;align-items:center;gap:inherit;font-weight:inherit;text-t
         <div class="rownums" id="rownums"></div>
         <div class="board" id="board"></div>
       </div>
+      <div id="say" aria-live="polite"></div>
       <div class="picker" id="picker"></div>
       <p class="picked" id="picked"></p>
-      <div id="say" aria-live="polite"></div>
       <div class="tools" id="tools">
         <button class="btn" id="mPlace" aria-pressed="true">Place</button>
         <button class="btn" id="mCross" aria-pressed="false">Cross out</button>
@@ -247,6 +258,7 @@ h1 button{display:flex;align-items:center;gap:inherit;font-weight:inherit;text-t
         <button class="btn" id="btnRestart">Restart</button>
         <button class="btn" id="btnHint">Hint</button>
       </div>
+      <p class="modehelp" id="modehelp"></p>
       <div class="legend" id="legend"></div>
     </div>
   </div>
@@ -736,7 +748,7 @@ function objSvg(o, j){
     case 'rug': g=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" rx="2" fill="var(--tag)" opacity=".75"/><rect x="${L+3}" y="${T+3}" width="${R-L-6}" height="${B-T-6}" fill="none" stroke="var(--cloth)" stroke-width="1.200" stroke-dasharray="3 2"/>`;break;
     case 'bed': g=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" rx="3" fill="var(--cloth)" stroke="var(--wood)" stroke-width="2"/>`+((!j.t&&!j.l)?`<rect x="9" y="9" width="${j.r?11:22}" height="${j.r?22:9}" rx="3" fill="var(--linen)"/>`:'');break;
     case 'table': g=`<rect x="${L}" y="${j.t?-4:8}" width="${R-L}" height="${(j.b?44:32)-(j.t?-4:8)}" rx="2" fill="var(--wood2)" stroke="var(--wood)" stroke-width="2.500"/>`+(j.b?'':`<path d="M${j.l?0:9} 33v5M${j.r?40:31} 33v5" stroke="var(--wood)" stroke-width="3"/>`)+``;break;
-    case 'chair': g=`<g fill="var(--steel)"><rect x="10" y="7" width="20" height="15" rx="6"/><rect x="6" y="18" width="7" height="14" rx="3"/><rect x="27" y="18" width="7" height="14" rx="3"/></g><rect x="12" y="21" width="16" height="11" rx="3" fill="var(--linen)"/>`;break;
+    case 'chair': g=`<g fill="var(--wood2)" stroke="var(--ink)" stroke-width="1.500" stroke-linejoin="round"><path d="M11 10h18v14H11z"/><path d="M17 11v12M23 11v12" fill="none"/><path d="M11 29h4v8h-4zM25 29h4v8h-4z"/><path d="M8 23h24v6H8z"/></g>`;break;
     case 'plant': g=`<g fill="var(--leaf)"><path d="M20 25C8 22 6 12 9 9c8 2 11 8 11 16z"/><path d="M20 25c12-3 14-13 11-16-8 2-11 8-11 16z"/><path d="M20 24c-6-8-4-17 0-20 4 3 6 12 0 20z"/></g><path d="M13 25h14l-3 11h-8z" fill="var(--pot)"/>`;break;
     case 'tv': g=`<rect x="6" y="9" width="28" height="19" rx="2" fill="var(--steel)"/><rect x="9" y="12" width="22" height="13" fill="var(--linen)"/><path d="M14 33h12M20 28v5" stroke="var(--steel)" stroke-width="2.500"/>`;break;
     case 'shelf': g=`<rect x="6" y="5" width="28" height="30" rx="1.500" fill="var(--wood)"/><path d="M9 19h22M9 31h22" stroke="var(--wood2)" stroke-width="2"/><g fill="var(--linen)"><rect x="10" y="9" width="3" height="9"/><rect x="14" y="11" width="3" height="7"/><rect x="22" y="8" width="3" height="10"/><rect x="12" y="22" width="3" height="8"/><rect x="20" y="23" width="3" height="7"/><rect x="26" y="21" width="3" height="9"/></g>`;break;
@@ -818,11 +830,14 @@ const TUTORIAL={
   story:"{v} is dead, and there were three other people in the house. Figure out where everyone was standing and you'll know who was alone with {v}.",
   ending:"And that's the whole game. Every case works like this one, just with a bigger floor and trickier clues.",
   steps:[
-    {p:0,cell:1,fits:[1],text:'Everybody has a clue, and every clue is true. <strong>Ada was sitting in a chair</strong>. There’s only one chair here, so go ahead and tap it.'},
-    {p:1,cell:8,fits:[8,13],text:'See how Ada’s row and column are shaded now? Nobody else can go there. <strong>Cal was next to a plant</strong>, which means right above, below or beside it. That leaves the two dashed squares, but one of them is in Ada’s column, so tap the other one.'},
-    {p:2,cell:7,fits:[3,7],text:'<strong>Bea was at a window</strong>, and windows are those blue marks on the outside walls. There are two, but the top one is in Ada’s row, so tap the other one.'},
+    {p:0,cell:1,mode:'place',fits:[1],text:'Don’t guess. Look for the clue with the fewest possible squares. <strong>Ada was sitting in a chair</strong>, and there’s only one chair. Tap it.'},
+    {p:1,cell:13,mode:'cross',fits:[8,13],text:'Ada’s row and column are shaded now, so nobody else fits there. <strong>Cal was next to a plant</strong>, and one of the two dashed squares is shaded. Tap <strong>Cross out</strong>, then tap that square.'},
+    {p:1,cell:8,mode:'place',fits:[8],text:'That leaves one square for Cal. Tap <strong>Place</strong>, then tap it.'},
+    {p:2,cell:7,mode:'note',fits:[3,7],text:'<strong>Bea was at a window</strong>, the blue marks on the walls. <strong>Pencil</strong> is for maybes. Tap it, then tap the window that isn’t shaded.'},
+    {p:2,cell:7,mode:'place',fits:[7],text:'The other window is in Ada’s row, so that maybe is a sure thing. Tap <strong>Place</strong> and put Bea there.'},
   ]
 };
+const MODE={place:'Place',cross:'Cross out',note:'Pencil'};
 
 // ---------- saved state ----------
 let store={cur:0,cases:{}};
@@ -844,7 +859,7 @@ function openCase(i){
   if(st.sig!==c.sig) st=fresh(c);
   store.cases[store.cur]=st;
   sel=Math.max(0,st.pos.findIndex((v,p)=>v<0&&p<c.n-1));
-  history=[]; hint=null; message=null; cursor=-1; asking=false; followGuide();
+  mode='place'; history=[]; hint=null; message=null; cursor=-1; asking=false; followGuide();
   paint(TIER_COLORS[Math.floor(store.cur/16)]); screen='game'; $('home').hidden=true; $('top').hidden=false; $('game').hidden=false;
   buildBoard(); render(); save(); window.scrollTo(0,0);
 }
@@ -874,6 +889,7 @@ function buildBoard(){
     const w=[same(-1,0)?0:2,same(0,1)?0:2,same(1,0)?0:2,same(0,-1)?0:2];
     let html=(obj[i]?objSvg(obj[i],j):'')+`<span class="walls" style="border-width:${w.map(v=>v+'px').join(' ')}"></span>`;
     for(const [cell,side] of c.windows) if(cell===i) html+=`<span class="win ${side}"></span>`;
+    if(obj[i]&&!j.t&&!j.l) html+=`<span class="objname">${OBJ[obj[i]]}</span>`;
     el.dataset.base=html;
     b.appendChild(el); cells.push(el);
   }
@@ -914,15 +930,56 @@ const where=i=>'row '+(Math.floor(i/c.n)+1)+', column '+(i%c.n+1);
 const letter=p=>p===c.n-1?'V':c.people[p].name[0];
 
 let showWrong=false;
+let compiled=null;
+// every rule the board breaks right now, in plain words. It only reads the clues, never the answer.
+function problems(){
+  if(!compiled||compiled.q!==c) compiled={q:c,K:E.compile(c)};
+  const K=compiled.K, B=K.B, n=c.n, V=n-1, out=[];
+  const put=st.pos.map((v,p)=>p<V?v:-1), nm=p=>c.people[p].name;
+  const row=i=>Math.floor(i/n), col=i=>i%n;
+  for(let p=0;p<V;p++) for(let q=p+1;q<V;q++){
+    const i=put[p], j=put[q];
+    if(i<0||j<0||!E.clash(n,i,j)) continue;
+    const line=row(i)===row(j)?'row '+(row(i)+1):'column '+(col(i)+1);
+    out.push({who:[p,q],text:`${nm(p)} and ${nm(q)} are both in ${line}. Only one person fits in each row and column.`});
+  }
+  // with every suspect down and no clashes, the victim has exactly one square
+  if(!out.length&&put.slice(0,V).every(v=>v>=0)){
+    const spare=line=>[...Array(n).keys()].find(k=>!put.some(v=>v>=0&&line(v)===k));
+    put[V]=spare(row)*n+spare(col);
+  }
+  const not=(p,a)=>`“${nm(p)} ${atomText(c,a)}.” That isn’t true where you’ve put them.`;
+  for(let p=0;p<V;p++) if(put[p]>=0) for(const a of K.unary[p]) if(!E.unaryOk(B,a,put[p])) out.push({who:[p],text:not(p,a)});
+  for(const b of K.binary) if(put[b.p]>=0&&put[b.q]>=0&&!E.binOk(B,b.a,put[b.p],put[b.q])) out.push({who:[b.p],text:not(b.p,b.a)});
+  if(put[V]>=0){
+    if(c.rooms[put[V]]<0||E.BLOCKING[c.objects[put[V]]]) out.push({who:[],text:`That leaves ${where(put[V])} for ${nm(V)}, and nobody can be there.`});
+    else {
+      const D=put.map(i=>[i]);
+      for(const g of K.group){
+        if(E.groupPossible(K,g,D)) continue;
+        let text;
+        if(g.a.t==='victim'){
+          const others=put.slice(0,V).filter(i=>c.rooms[i]===c.rooms[put[V]]).length;
+          text=`That leaves ${nm(V)} ${inRoom(c,c.rooms[put[V]])}, with ${others?others+' other people':'nobody else'}. ${nm(V)} has to be alone with exactly one person, the killer.`;
+        } else text=`“${g.p>=0?nm(g.p)+' '+atomText(c,g.a)+'.':globalText(g.a)}” That isn’t true with everyone where they are now.`;
+        out.push({who:g.p>=0?[g.p]:[],text});
+      }
+    }
+  }
+  return out;
+}
 function render(){
   const n=c.n, V=n-1;
   $('title').textContent=c.tutorial?c.title:(store.cur+1)+'. '+c.title;
   document.querySelector('.casehead .meta').hidden=!!c.tutorial;
-  $('tools').hidden=!!c.tutorial;
+  $('btnUndo').hidden=$('btnRestart').hidden=$('btnHint').hidden=!!c.tutorial;
+  document.querySelector('.boardwrap').classList.toggle('coach-top',!!c.tutorial);
   $('story').textContent=tell(c,c.story);
   const placedCells=st.pos.filter(v=>v>=0);
   const scene=st.done?c.rooms[c.solution[V]]:-9;
   const guide=guideStep();
+  const probs=st.done?[]:problems();
+  const bad=new Set(probs.flatMap(x=>x.who));
   $('newclue').hidden=!c.intro;
   $('newclue').innerHTML=c.intro?`<strong>Something new here.</strong> ${c.intro}`:'';
   cells.forEach((el,i)=>{
@@ -930,15 +987,15 @@ function render(){
     const p=at(i);
     let html=el.dataset.base;
     if(p>=0){
-      const clash=placedCells.some(j=>j!==i&&E.clash(n,i,j));
-      const wrong=showWrong&&p<V&&c.solution[p]!==i;
-      html+=`<span class="who${clash?' clash':''}${wrong?' wrong':''}">${face(c.people[p],p===V)}<b>${letter(p)}</b></span>`;
+      const wrong=bad.has(p)||(showWrong&&p<V&&c.solution[p]!==i);
+      html+=`<span class="who${wrong?' wrong':''}">${face(c.people[p],p===V)}<b>${letter(p)}</b></span>`;
     } else if(st.crosses[i]){
       html+=`<svg class="x" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke-width="1.800" fill="none"/></svg>`;
     } else if(st.notes[i]&&st.notes[i].length){
       html+=`<span class="notes">${st.notes[i].map(q=>`<span>${letter(q)}</span>`).join('')}</span>`;
     }
     el.innerHTML=html;
+    el.classList.toggle('busy',p>=0||!!(st.notes[i]&&st.notes[i].length));
     el.classList.toggle('lined',p<0&&placedCells.some(j=>E.clash(n,i,j)));
     el.classList.toggle('hint',(!!hint&&hint.cells.includes(i))||(!!guide&&guide.cell===i));
     el.classList.toggle('fits',!!guide&&guide.fits.includes(i)&&p<0);
@@ -950,21 +1007,25 @@ function render(){
   $('suspects').innerHTML=c.people.map((p,k)=>{
     if(k===V) return `<li><div class="card victim"><span class="face">${face(p,true)}</span><span><span class="clue"><strong>${p.name}</strong> is the victim, so there’s no clue. ${p.name} gets whatever square is left.</span></span></div></li>`;
     const v=st.pos[k];
-    return `<li><button class="card${v>=0?' placed':''}" data-p="${k}" aria-pressed="${sel===k}"><span class="face">${face(p)}</span><span><span class="clue"><strong>${p.name}</strong> ${clueText(c,k)}</span>${v>=0?`<span class="where">${where(v)}</span>`:''}</span></button></li>`;
+    const no=bad.has(k);
+    return `<li><button class="card${v>=0?' placed':''}${no?' bad':''}" data-p="${k}" aria-pressed="${sel===k}"><span class="face">${face(p)}</span><span><span class="clue"><strong>${p.name}</strong> ${clueText(c,k)}</span>${v>=0?`<span class="where${no?' no':''}">${where(v)}${no?', doesn’t fit':''}</span>`:''}</span></button></li>`;
   }).join('');
   $('picker').innerHTML=c.people.slice(0,V).map((p,k)=>`<button data-p="${k}" aria-pressed="${sel===k}" class="${st.pos[k]>=0?'placed':''}" aria-label="${p.name}">${face(p)}<b>${letter(k)}</b></button>`).join('');
   $('picked').innerHTML=sel>=0&&sel<V?`<strong>${c.people[sel].name}</strong> ${clueText(c,sel)}`:'';
   $('globals').innerHTML=c.globals.map(g=>`<li>${globalText(g)}</li>`).join('');
   $('globals').hidden=!c.globals.length;
-  ['Place','Cross','Note'].forEach(m=>$('m'+m).setAttribute('aria-pressed',mode===m.toLowerCase()));
+  ['Place','Cross','Note'].forEach(m=>{ const b=$('m'+m); b.setAttribute('aria-pressed',mode===m.toLowerCase()); b.classList.toggle('want',!!guide&&guide.mode===m.toLowerCase()&&mode!==guide.mode); });
+  const nameSel=sel>=0&&sel<V?c.people[sel].name:'someone';
+  $('modehelp').hidden=st.done||guiding();
+  $('modehelp').textContent=mode==='place'?`Tap a square to put ${nameSel} there. Tap someone on the board to pick them up.`:mode==='cross'?'Tap a square to rule it out. Nothing gets placed.':`Tap the squares where ${nameSel} might be. It’s a note, not a move.`;
   $('btnUndo').disabled=!history.length||st.done;
   $('btnHint').disabled=st.done||guiding();
   $('btnPrev').disabled=!isOpen(store.cur-1);
   $('btnNext').disabled=!isOpen(store.cur+1);
-  renderSay(guide); renderClock();
+  renderSay(guide,probs); renderClock();
 }
 
-function renderSay(guide){
+function renderSay(guide,probs){
   if(asking){ $('say').innerHTML=`<div class="say hintbox"><p>Want to start this one over? The board and the clock both go back to zero.</p><button class="btn primary" data-act="restart">Yes, restart</button><button class="btn" data-act="keepgoing">Keep going</button></div>`; return; }
   const box=$('say');
   let cls='say', text='', btns=[];
@@ -977,11 +1038,17 @@ function renderSay(guide){
   } else if(hint){
     cls+=' hintbox'; text=hint.text;
     btns=hint.place?[['doplace','Place '+c.people[hint.place[0]].name,'primary'],['dismiss','Got it','']]:hint.fix?[['fix','Remove '+c.people[hint.p].name,'primary'],['dismiss','Got it','']]:[['hint','What’s next?','primary'],['dismiss','Got it','']];
+  } else if(message){
+    text=message;
+  } else if(probs.length){
+    cls+=' err';
+    text=`${probs[0].text}${probs.length>1?' That isn’t the only problem.':''} Tap someone on the board to pick them up and try another square.`;
+    if(allPlaced()&&wrongOnes().length) btns=[['showwrong',showWrong?'Hide who’s wrong':'Show me who’s wrong','']];
   } else if(allPlaced()){
     const w=wrongOnes();
     if(w.length){ cls+=' err'; text=`Everyone’s on the board, but ${w.length===1?'one person is':w.length+' people are'} in the wrong spot.`; btns=[['showwrong',showWrong?'Hide them':'Show me which','']]; }
     else { const v=c.people[c.n-1].name; text=c.tutorial?`Nice, that’s everyone. There’s only one row and one column left, so that’s where ${v} was. Whoever’s in the same room as ${v} did it.`:`Everyone’s where they should be, which puts ${v} in the last square.`+(guiding()?' The killer is whoever else is in that room.':' So who did it?'); btns=[['accuse','Name the killer','primary']]; }
-  } else if(message){ text=message; }
+  }
   if(!text){ box.innerHTML=''; return; }
   box.innerHTML=`<div class="${cls}"><p>${text}</p>${btns.map(([a,l,k])=>`<button class="btn ${k}" data-act="${a}">${l}</button>`).join('')}</div>`;
 }
@@ -1005,10 +1072,18 @@ function tap(i, how){
   if(p===c.n-1) return;
   if(p>=0){ snap(); st.pos[p]=-1; sel=p; return after(); }
   if(E.BLOCKING[c.objects[i]]){ hint=null; message=`You can’t put anyone on a ${OBJ[c.objects[i]]}.`; return render(); }
-  if(m==='cross'){ snap(); if(st.crosses[i]) delete st.crosses[i]; else st.crosses[i]=1; return after(); }
-  if(sel<0) return;
-  const g=m==='place'?guideStep():null;
-  if(g&&(sel!==g.p||i!==g.cell)){ sel=g.p; message='Not that one. Try the striped square.'; return render(); }
+  if(sel<0&&m!=='cross') return;
+  if(c.tutorial){
+    const g=guideStep();
+    if(g&&m!==g.mode){ message=`Tap ${MODE[g.mode]} first.`; return render(); }
+    if(g&&i!==g.cell){ message='Not that one. Try the striped square.'; return render(); }
+    if(g) sel=g.p;
+    if(m==='cross'){ snap(); st.crosses[i]=1; return after(); }
+  } else {
+    if(m==='cross'){ snap(); if(st.crosses[i]) delete st.crosses[i]; else st.crosses[i]=1; return after(); }
+    const g=m==='place'?guideStep():null;
+    if(g&&(sel!==g.p||i!==g.cell)){ sel=g.p; message='Not that one. Try the striped square.'; return render(); }
+  }
   if(m==='note'){
     snap(); const list=st.notes[i]||[], k=list.indexOf(sel);
     if(k>=0) list.splice(k,1); else list.push(sel);
@@ -1056,8 +1131,9 @@ function giveHint(){
   const w=wrongOnes();
   st.hints++;
   if(w.length){
-    const p=w[0];
-    hint={text:`${c.people[p].name} doesn’t belong there. Have another look at ${where(st.pos[p])}.`,cells:[st.pos[p]],fix:true,p};
+    const why=problems().find(x=>x.who.some(q=>w.includes(q)));
+    const p=why?why.who.find(q=>w.includes(q)):w[0];
+    hint={text:`${c.people[p].name} doesn’t belong there. ${why?why.text:`Have another look at ${where(st.pos[p])}.`}`,cells:[st.pos[p]],fix:true,p};
     return render();
   }
   const {K,ded}=solverFor(store.cur), V=c.n-1;
@@ -1089,7 +1165,7 @@ const guiding=()=>!st.done&&(!!c.tutorial||(store.cur===0&&!store.guideOff));
 // the next person the evidence pins down, and why
 function guideStep(){
   if(!guiding()||allPlaced()||wrongOnes().length) return null;
-  if(c.tutorial) return c.steps.find(s=>st.pos[s.p]<0)||null;
+  if(c.tutorial) return c.steps.find(s=>st.pos[s.p]<0&&!(s.mode==='cross'&&st.crosses[s.cell])&&!(s.mode==='note'&&(st.notes[s.cell]||[]).includes(s.p)))||null;
   const {K,ded}=solverFor(0), V=c.n-1;
   const D=K.dom.map((d,p)=>p<V&&st.pos[p]>=0?[st.pos[p]]:d.slice());
   const placed=st.pos.map((v,p)=>v>=0&&p<V?1:0); placed[V]=1;
@@ -1245,12 +1321,12 @@ function home(confirming){
   $('home').innerHTML=`<h1><i aria-hidden="true"></i>Whodoku</h1>
   <p class="premise">Somebody’s been killed, and you get to figure out who did it. There are 80 cases to work through.</p>
   ${incomingBox()}
-  <div class="resume">${mini(q)}<div>
-    <small>Case ${i+1} of ${CASES.length}, ${TIERS[Math.floor(i/16)]}</small>
-    <strong>${q.title}</strong>
+  <div class="resume">${mini(going||store.learned?q:TUTORIAL)}<div>
+    <small>${going||store.learned?`Case ${i+1} of ${CASES.length}, ${TIERS[Math.floor(i/16)]}`:'Start here'}</small>
+    <strong>${going||store.learned?q.title:'Learn it on a tiny practice case'}</strong>
     ${going?'<button class="btn primary" data-act="continue">Continue</button>'
       :store.learned?'<button class="btn primary" data-act="new">New game</button>'
-      :'<button class="btn primary" data-act="tutorial">Play the tutorial</button> <button class="btn" data-act="new">New game</button>'}
+      :'<button class="btn primary" data-act="tutorial">Start playing</button> <button class="btn" data-act="new">Skip the practice</button>'}
   </div></div>
   ${confirming?`<div class="confirm" role="alert"><p>If you start a new game, you’ll lose ${solved===0?'what you’ve done so far':solved===1?'your progress, including the case you’ve solved':`your progress, including the ${solved} cases you’ve solved`}.</p>
     <button class="btn primary" data-act="erase">Yes, start over</button> <button class="btn" data-act="keep">No, keep it</button></div>`
@@ -1326,9 +1402,10 @@ function help(){
   </dl>
   <h3><span>How I’d solve one</span></h3>
   <ol>
-    <li>Start with whichever clue has the fewest places to go.</li>
+    <li>Don’t place anyone on a guess. Start with whichever clue has the fewest places to go.</li>
     <li>After you place someone, check whether another clue is now down to one square.</li>
     <li>Cross out squares you’ve ruled out, and pencil in initials where someone might be.</li>
+    <li>If someone turns red, a rule is broken. The box under the plan says which one.</li>
     <li>If you’re stuck, hit Hint. It walks you through the next step, and you’ll never have to guess.</li>
   </ol>
   <h3><span>Opening new levels</span></h3>
