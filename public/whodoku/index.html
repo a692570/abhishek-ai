@@ -125,6 +125,20 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 40px;display:grid;grid-temp
 .demo-face svg{display:block;width:100%;height:100%}
 .demo-board{width:min(100%,280px)}
 .demo-pause{font-size:12px;text-decoration:underline;text-underline-offset:.2em;color:var(--muted);padding:2px 8px}
+.cell .outx{position:absolute;inset:0;width:100%;height:100%;z-index:6;padding:22%;fill:none;stroke:var(--bad);stroke-width:2;animation:beat .9s ease-in-out infinite}
+.cell.keep{box-shadow:inset 0 0 0 4px var(--good);z-index:6}
+.cell.keep::before,.cell.zone::before{content:"";position:absolute;inset:0;pointer-events:none;animation:beat .9s ease-in-out infinite}
+.cell.zone{box-shadow:inset 0 0 0 4px var(--glass);z-index:6}
+.cell.zone::before{background:var(--glass);opacity:.55}
+.cell.keep::before{background:var(--good);opacity:.35}
+.band{position:absolute;z-index:7;border:4px solid var(--accent);pointer-events:none;animation:beat .9s ease-in-out infinite}
+.colnums span.lit,.rownums span.lit{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.cell .who.spot,.card.spot,.picker button.spot{border-color:var(--accent);animation:ring .9s ease-in-out infinite}
+.card.spot,.picker button.spot{opacity:1}
+.say .demo-face{align-self:flex-start}
+@keyframes beat{50%{opacity:.45}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 2px var(--accent)}50%{box-shadow:0 0 0 7px var(--accent)}}
+@media (prefers-reduced-motion:reduce){.cell .outx,.cell.keep::before,.cell.zone::before,.band,.cell .who.spot,.card.spot,.picker button.spot{animation:none}.card.spot,.cell .who.spot,.picker button.spot{box-shadow:0 0 0 4px var(--accent)}}
 .newclue{grid-column:1/-1;margin:0;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:var(--card)}
 .newclue[hidden]{display:none}
 .say.coach{border:2px solid var(--accent)}
@@ -1001,6 +1015,9 @@ function render(){
   const guide=guideStep();
   const probs=st.done?[]:problems();
   const bad=new Set(probs.flatMap(x=>x.who));
+  const H=hint&&!st.done?hint:{};
+  const spot=p=>p===H.p||(H.also||[]).includes(p);
+  const lit=(key,i)=>!!H[key]&&H[key].includes(i);
   $('newclue').hidden=!c.intro;
   $('newclue').innerHTML=c.intro?`<strong>Something new here.</strong> ${c.intro}`:'';
   cells.forEach((el,i)=>{
@@ -1009,29 +1026,40 @@ function render(){
     let html=el.dataset.base;
     if(p>=0){
       const wrong=bad.has(p)||(showWrong&&p<V&&c.solution[p]!==i);
-      html+=`<span class="who${wrong?' wrong':''}${st.done&&p===killerOf(c)?' killer':''}">${face(c.people[p],p===V)}<b>${letter(p)}</b></span>`;
+      html+=`<span class="who${spot(p)?' spot':''}${wrong?' wrong':''}${st.done&&p===killerOf(c)?' killer':''}">${face(c.people[p],p===V)}<b>${letter(p)}</b></span>`;
     } else if(st.crosses[i]){
       html+=`<svg class="x" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke-width="1.800" fill="none"/></svg>`;
     } else if(st.notes[i]&&st.notes[i].length){
       html+=`<span class="notes">${st.notes[i].map(q=>`<span>${letter(q)}</span>`).join('')}</span>`;
     }
+    if(p<0&&lit('out',i)) html+=`<svg class="outx" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9"/></svg>`;
     el.innerHTML=html;
+    el.classList.toggle('keep',p<0&&lit('keep',i));
+    el.classList.toggle('zone',lit('zone',i));
     el.classList.toggle('busy',p>=0||!!(st.notes[i]&&st.notes[i].length));
     el.classList.toggle('lined',p<0&&placedCells.some(j=>E.clash(n,i,j)));
-    el.classList.toggle('hint',(!!hint&&hint.cells.includes(i))||(!!guide&&guide.cell===i));
+    el.classList.toggle('hint',!!guide&&guide.cell===i);
     el.classList.toggle('fits',!!guide&&guide.fits.includes(i)&&p<0);
     el.classList.toggle('scene',c.rooms[i]===scene);
     el.classList.toggle('cursor',i===cursor);
     const what=c.objects[i]?', '+OBJ[c.objects[i]]:'';
     el.setAttribute('aria-label',where(i)+', '+c.roomNames[c.rooms[i]]+what+(p>=0?', '+c.people[p].name:st.crosses[i]?', crossed out':''));
   });
+  $('board').querySelectorAll('.band').forEach(x=>x.remove());
+  for(const l of H.lines||[]){
+    const d=document.createElement('span'), at=l.k/n*100+'%', size=100/n+'%';
+    d.className='band';
+    Object.assign(d.style,l.axis?{left:at,width:size,top:0,height:'100%'}:{top:at,height:size,left:0,width:'100%'});
+    $('board').appendChild(d);
+  }
+  [['rownums',0],['colnums',1]].forEach(([id,axis])=>[...$(id).children].forEach((el,k)=>el.classList.toggle('lit',(H.lines||[]).some(l=>l.axis===axis&&l.k===k))));
   $('suspects').innerHTML=c.people.map((p,k)=>{
-    if(k===V) return `<li><div class="card victim"><span class="face">${face(p,true)}</span><span><span class="clue"><strong>${p.name}</strong> is the victim, so there’s no clue. ${p.name} gets whatever square is left.</span></span></div></li>`;
+    if(k===V) return `<li><div class="card victim${spot(k)?' spot':''}"><span class="face">${face(p,true)}</span><span><span class="clue"><strong>${p.name}</strong> is the victim, so there’s no clue. ${p.name} gets whatever square is left.</span></span></div></li>`;
     const v=st.pos[k];
     const no=bad.has(k);
-    return `<li><button class="card${v>=0?' placed':''}${no?' bad':''}" data-p="${k}" aria-pressed="${sel===k}"><span class="face">${face(p)}</span><span><span class="clue"><strong>${p.name}</strong> ${clueText(c,k)}</span>${v>=0?`<span class="where${no?' no':''}">${where(v)}${no?', doesn’t fit':''}</span>`:''}</span></button></li>`;
+    return `<li><button class="card${v>=0?' placed':''}${no?' bad':''}${spot(k)?' spot':''}" data-p="${k}" aria-pressed="${sel===k}"><span class="face">${face(p)}</span><span><span class="clue"><strong>${p.name}</strong> ${clueText(c,k)}</span>${v>=0?`<span class="where${no?' no':''}">${where(v)}${no?', doesn’t fit':''}</span>`:''}</span></button></li>`;
   }).join('');
-  $('picker').innerHTML=c.people.slice(0,V).map((p,k)=>`<button data-p="${k}" aria-pressed="${sel===k}" class="${st.pos[k]>=0?'placed':''}" aria-label="${p.name}">${face(p)}<b>${letter(k)}</b></button>`).join('');
+  $('picker').innerHTML=c.people.slice(0,V).map((p,k)=>`<button data-p="${k}" aria-pressed="${sel===k}" class="${st.pos[k]>=0?'placed':''}${spot(k)?' spot':''}" aria-label="${p.name}">${face(p)}<b>${letter(k)}</b></button>`).join('');
   $('picked').innerHTML=sel>=0&&sel<V?`<strong>${c.people[sel].name}</strong> ${clueText(c,sel)}`:'';
   $('globals').innerHTML=c.globals.map(g=>`<li>${globalText(g)}</li>`).join('');
   $('globals').hidden=!c.globals.length;
@@ -1058,7 +1086,9 @@ function renderSay(guide,probs){
     cls+=' coach'; text=c.tutorial?message||guide.text:(message?message+' ':'')+guideText(guide); btns=c.tutorial?[['home','Leave','']]:[['skipguide','Skip the guide','']];
   } else if(hint){
     cls+=' hintbox'; text=hint.text;
-    btns=hint.place?[['doplace','Place '+c.people[hint.place[0]].name,'primary'],['dismiss','Got it','']]:hint.fix?[['fix','Remove '+c.people[hint.p].name,'primary'],['dismiss','Got it','']]:[['hint','What’s next?','primary'],['dismiss','Got it','']];
+    const name=c.people[hint.p].name;
+    btns=hint.place?[['doplace','Place '+name,'primary']]:hint.fix?[['fix','Remove '+name,'primary']]:(hint.pencil?[['pencil','Pencil in '+name,'primary'],['hint','Next hint','']]:[['hint','Next hint','primary']]);
+    btns.push(['dismiss','Got it','']);
   } else if(message){
     text=message;
   } else if(probs.length){
@@ -1071,7 +1101,8 @@ function renderSay(guide,probs){
     else { const v=c.people[c.n-1].name; text=c.tutorial?`${v} gets what’s left. Who shared the room?`:`Everyone’s where they should be, which puts ${v} in the last square.`+(guiding()?' The killer is whoever else is in that room.':' So who did it?'); btns=[['accuse','Name the killer','primary']]; }
   } else if(tip){ cls+=' coach'; text=tip.text; }
   if(!text){ box.innerHTML=''; return; }
-  box.innerHTML=`<div class="${cls}"><p>${text}</p>${btns.map(([a,l,k])=>`<button class="btn ${k}" data-act="${a}">${l}</button>`).join('')}</div>`;
+  const who=hint&&text===hint.text?`<span class="demo-face">${face(c.people[hint.p],hint.p===c.n-1)}</span>`:'';
+  box.innerHTML=`<div class="${cls}">${who}<p>${text}</p>${btns.map(([a,l,k])=>`<button class="btn ${k}" data-act="${a}">${l}</button>`).join('')}</div>`;
 }
 
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -1161,58 +1192,114 @@ function solverFor(i){
   if(!solverCache[i]){ const K=E.compile(CASES[i]); solverCache[i]={K,ded:E.deducer(K)}; }
   return solverCache[i];
 }
-const names=a=>a.map(p=>p===c.n-1?c.people[p].name+', the victim,':c.people[p].name);
-const join=a=>(a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1]).replace(/,$/,'').replace(/,(?=,| and)/g,'');
-function explain(s){
-  const who=names(s.who), line=a=>a?'column':'row';
+const join=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+// Each hint says who it's about, why, and what to do, and lists what the board should light up:
+// p/also = people, out = squares ruled out, keep = squares still open, zone = squares to look at, lines = rows or columns
+function explain(s,K,D,left){
+  const nm=q=>c.people[q].name, V=c.n-1, lineName=a=>a?'column':'row';
   const hit=[...new Set(s.drop.map(d=>d[0]))];
-  const lines=m=>{const l=[];for(let k=0;k<c.n;k++) if(m&(1<<k)) l.push(k+1);return (l.length>1?'s ':' ')+join(l.map(String));};
+  const out=[...new Set(s.drop.map(d=>d[1]))];
+  const bits=m=>[...Array(c.n).keys()].filter(k=>m&(1<<k));
+  const lines=(axis,m)=>({lines:bits(m).map(k=>({axis,k})),words:lineName(axis)+(bits(m).length>1?'s ':' ')+join(bits(m).map(k=>String(k+1)))});
+  const h={p:hit[0],also:hit.slice(1),out,keep:hit.length===1?left(hit[0]):[],zone:[],lines:[]};
   switch(s.kind){
-    case 'lineOne': return `Look at ${line(s.axis)} ${s.line+1}. The only person who can fill it is ${c.people[s.who[0]].name}, so you can cross off all their other squares.`;
-    case 'room':
-      if(s.g.t==='victim') return `The victim is only ever alone with one person, the killer. So ${join(names(hit))} can’t be in the marked squares.`;
-      if(s.g.t==='countOn') return `“${globalText(s.g)}” You’ve already got that many, so ${join(names(hit))} can’t be in the marked squares.`;
-      return `Think about this one. “${c.people[s.who[0]].name} ${clueText(c,s.who[0])}” That means ${join(names(hit))} can’t be in the marked squares.`;
-    case 'link': return `Look at ${c.people[s.who[0]].name} and ${c.people[s.who[1]].name} together. If ${c.people[s.who[0]].name} took one of the marked squares, ${c.people[s.who[1]].name} wouldn’t have anywhere to go.`;
-    case 'locked': return `${join(who)} ${s.who.length>1?'have':'has'} to use ${line(s.axis)}${lines(s.mask)}, so nobody else can.`;
-    case 'lockedLines': return `Only ${join(who)} can fill ${line(s.axis)}${lines(s.mask)}, so you won’t find them anywhere else.`;
-    case 'blocks': return `If ${who[0]} stood in ${where(s.drop[0][1])}, ${who[1]} would be left with nowhere to go.`;
-    case 'whatif': return `Try putting ${who[0]} in ${where(s.drop[0][1])} and see where it takes you. You’ll hit a dead end, so cross that one off.`;
+    case 'lineOne': {
+      const l=lines(s.axis,1<<s.line);
+      h.p=s.who[0]; h.lines=l.lines;
+      h.text=`Look at ${l.words}. Only <strong>${nm(h.p)}</strong> can go there, so ${nm(h.p)} belongs in that ${lineName(s.axis)}.`;
+      break; }
+    case 'room': {
+      const who=join(hit.map(nm));
+      if(s.g.t==='victim'){
+        h.zone=c.rooms.map((r,i)=>out.some(x=>c.rooms[x]===r)?i:-1).filter(i=>i>=0);
+        h.text=hit.length===1&&hit[0]===V
+          ?`${nm(V)} was alone with exactly one person. The pulsing room already has two, so ${nm(V)} isn’t in it.`
+          :`${nm(V)}’s room already has its one other person. So <strong>${who}</strong> can’t be in the pulsing room.`;
+      } else if(s.g.t==='countOn'){
+        h.zone=c.objects.map((o,i)=>o===s.g.o?i:-1).filter(i=>i>=0);
+        h.text=`“${globalText(s.g)}” You already have them, so <strong>${who}</strong> can’t be on a pulsing square.`;
+      } else {
+        const owner=s.who[0];
+        h.also=[...new Set([...hit.slice(1),owner])].filter(q=>q!==h.p);
+        h.text=`The clue says “${nm(owner)} ${atomText(c,s.g)}.” So <strong>${who}</strong> can’t be on the red X squares.`;
+      }
+      break; }
+    case 'link': {
+      const [q,other]=s.who;
+      const b=K.binary.find(x=>(x.p===q&&x.q===other)||(x.p===other&&x.q===q));
+      h.p=q; h.also=[other];
+      h.text=`The clue says “${nm(b.p)} ${atomText(c,b.a)}.” That can’t be true from a red X, so <strong>${nm(q)}</strong> isn’t on one.`;
+      break; }
+    case 'locked': {
+      const l=lines(s.axis,s.mask);
+      h.p=s.who[0]; h.also=s.who.slice(1); h.lines=l.lines; h.keep=[...new Set(s.who.flatMap(left))];
+      h.text=`<strong>${join(s.who.map(nm))}</strong> will fill ${l.words}. So nobody else can go there.`;
+      break; }
+    case 'lockedLines': {
+      const l=lines(s.axis,s.mask);
+      h.p=s.who[0]; h.also=s.who.slice(1); h.lines=l.lines; h.keep=[...new Set(s.who.flatMap(left))];
+      h.text=`Only <strong>${join(s.who.map(nm))}</strong> can fill ${l.words}. So they can’t be anywhere else.`;
+      break; }
+    case 'blocks': {
+      const [q,other]=s.who;
+      h.p=q; h.also=[other]; h.zone=D[other].slice();
+      h.text=`The pulsing squares are all ${nm(other)} has left. <strong>${nm(q)}</strong> on the red X would block every one.`;
+      break; }
+    case 'whatif':
+      h.p=s.who[0];
+      h.text=`Picture <strong>${nm(h.p)}</strong> on the red X. It runs into a dead end a few moves later, so cross it off.`;
+      break;
   }
-  return '';
+  h.pencil=h.p<V&&hit.length===1&&hit[0]===h.p&&h.keep.length>0&&h.keep.length<=4;
+  return h;
 }
 function giveHint(){
   if(st.done) return;
   const w=wrongOnes();
-  st.hints++;
+  st.hints++; tip=null; message=null;
   if(w.length){
     const why=problems().find(x=>x.who.some(q=>w.includes(q)));
     const p=why?why.who.find(q=>w.includes(q)):w[0];
-    hint={text:`${c.people[p].name} doesn’t belong there. ${why?why.text:`Have another look at ${where(st.pos[p])}.`}`,cells:[st.pos[p]],fix:true,p};
-    return render();
+    hint={fix:true,p,also:why?why.who.filter(q=>q!==p):[],text:`<strong>${c.people[p].name}</strong> doesn’t belong there. ${why?why.text:'Take them off and look at the clue again.'}`};
+    sel=p; save(); return render();
   }
   const {K,ded}=solverFor(store.cur), V=c.n-1;
+  const free=i=>!st.pos.some((j,q)=>j>=0&&q<V&&E.clash(c.n,i,j));
   for(let guard=0;guard<400;guard++){
     const D=K.dom.map((d,p)=>{
       if(st.pos[p]>=0&&p<V) return [st.pos[p]];
       const gone=st.elim[p]||[];
-      return d.filter(i=>!gone.includes(i));
+      return d.filter(i=>!gone.includes(i)&&free(i));
     });
     const placed=st.pos.map((v,p)=>v>=0&&p<V?1:0);
     placed[V]=1; // the victim is revealed, never placed
     const s=ded.step(D,placed);
     if(!s) break;
     if(s.place){
-      const [p,i]=s.place;
-      hint={text:`There’s only one square left for ${c.people[p].name}, and it’s ${where(i)}.`,cells:[i],place:[p,i]};
-      save(); return render();
+      const [p,i]=s.place, name=c.people[p].name, all=K.dom[p];
+      const why=all.length===1?'Only one square fits that.'
+        :all.filter(free).length===1?`${all.length} squares fit that, and only one is in a free row and column.`
+        :'The other squares that fit are ruled out.';
+      hint={p,also:[],out:all.filter(x=>x!==i&&st.pos.indexOf(x)<0),keep:[i],zone:[],lines:[],place:[p,i],
+        text:`The clue says “${name} ${clueText(c,p)}” ${why} <strong>${name}</strong> goes on the green square.`};
+      sel=p; save(); return render();
     }
     for(const [p,i] of s.drop){ (st.elim[p]=st.elim[p]||[]).push(i); }
     if(s.kind==='lines') continue; // obvious from the shading on the board
-    hint={text:explain(s),cells:[...new Set(s.drop.map(d=>d[1]))]};
+    const left=p=>D[p].filter(i=>!s.drop.some(d=>d[0]===p&&d[1]===i));
+    hint=explain(s,K,D,left);
+    if(hint.p<V) sel=hint.p;
     save(); return render();
   }
   hint=null; message='Everyone you can place is already on the board.'; render();
+}
+// write a hint's open squares onto the board, so it isn't lost when the box closes
+function pencilHint(){
+  const {p,keep}=hint;
+  snap();
+  for(const k in st.notes) st.notes[k]=st.notes[k].filter(q=>q!==p);
+  for(const i of keep){ (st.notes[i]=st.notes[i]||[]).push(p); delete st.crosses[i]; }
+  after();
 }
 
 // ---------- guided first case ----------
@@ -1590,9 +1677,10 @@ document.addEventListener('click',ev=>{
   if(a==='again'){ store.cases[store.cur]=Object.assign(fresh(c),{solved:1,best:st.best}); openCase(store.cur); }
   if(a==='accuse') accuse();
   if(a==='showwrong'){ if(!showWrong) st.hints++; showWrong=!showWrong; save(); render(); }
-  if(a==='hint') giveHint();
+  if(a==='hint') showHint();
   if(a==='dismiss'){ hint=null; render(); }
   if(a==='skipguide'){ store.guideOff=true; message=null; save(); render(); }
+  if(a==='pencil') pencilHint();
   if(a==='doplace') place(hint.place[0],hint.place[1]);
   if(a==='fix'){ snap(); st.pos[hint.p]=-1; sel=hint.p; after(); }
 });
@@ -1608,7 +1696,9 @@ $('btnNext').onclick=()=>openCase(store.cur+1);
 $('mPlace').onclick=()=>{mode='place';render();};
 $('mCross').onclick=()=>{mode='cross';render();};
 $('mNote').onclick=()=>{mode='note';render();};
-$('btnHint').onclick=giveHint;
+// on a phone the buttons sit below the plan, so bring the plan back into view
+function showHint(){ giveHint(); if(hint) $('board').scrollIntoView({block:'nearest',behavior:'smooth'}); }
+$('btnHint').onclick=showHint;
 $('btnUndo').onclick=()=>{ if(!history.length||st.done) return; const [p,x,n]=JSON.parse(history.pop()); st.pos=p; st.crosses=x; st.notes=n; after(); };
 $('btnRestart').onclick=()=>{ asking=true; render(); $('say').scrollIntoView({block:'nearest'}); };
 document.addEventListener('keydown',ev=>{
